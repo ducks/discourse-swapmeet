@@ -3,6 +3,15 @@ import I18n, { i18n } from "discourse-i18n";
 
 export const LISTING_FIELDS = ["swapmeet_price", "swapmeet_area"];
 
+export const FILTER_PARAMS = [
+  "swapmeet_min_price",
+  "swapmeet_max_price",
+  "swapmeet_area",
+  "swapmeet_status",
+];
+
+export const PRICE_ORDER = "swapmeet_price";
+
 function configuredIds(siteSettings) {
   return (siteSettings.swapmeet_categories || "")
     .split("|")

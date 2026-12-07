@@ -60,6 +60,7 @@ after_initialize do
   require_relative "lib/discourse_swapmeet/listing_writer"
   require_relative "lib/discourse_swapmeet/listing_lifecycle"
   require_relative "lib/discourse_swapmeet/listing_limit"
+  require_relative "lib/discourse_swapmeet/listing_filter"
   require_relative "app/controllers/discourse_swapmeet/listings_controller"
   require_relative "app/jobs/scheduled/swapmeet_expire_listings"
 
@@ -113,6 +114,22 @@ after_initialize do
       tc.record_change(field.to_s, previous, params.attributes[column])
       DiscourseSwapmeet::ListingWriter.update!(tc.topic, params)
     end
+  end
+
+  # add_custom_filter both whitelists a list param and runs a block for every
+  # list. All four params are handled together in the first block.
+  DiscourseSwapmeet::ListingFilter::PARAMS.each_with_index do |param, index|
+    TopicQuery.add_custom_filter(param) do |results, topic_query|
+      if index.zero? && SiteSetting.swapmeet_enabled
+        DiscourseSwapmeet::ListingFilter.apply(results, topic_query)
+      else
+        results
+      end
+    end
+  end
+
+  register_modifier(:topic_query_apply_ordering_result) do |result, order, direction, _opts, _tq|
+    DiscourseSwapmeet::ListingFilter.order(result, order, direction)
   end
 
   register_topic_preloader_associations(:swapmeet_listing) { SiteSetting.swapmeet_enabled }

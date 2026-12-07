@@ -10,5 +10,7 @@ dv run --name "$agent" -- bash -lc "
   cd /var/www/discourse
   export RAILS_ENV=test LOAD_PLUGINS=1
   bin/rake db:migrate >/dev/null
+  # System specs otherwise serve plugin CSS compiled from an older checkout.
+  rm -rf tmp/stylesheet-cache
   bin/rspec $specs
 "
