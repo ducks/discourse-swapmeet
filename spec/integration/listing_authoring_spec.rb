@@ -111,6 +111,7 @@ RSpec.describe "Swapmeet listing authoring" do
       get "/t/#{post.topic_id}.json"
       expect(response.parsed_body["swapmeet_listing"]).to include(
         "price_cents" => 25_000,
+        "price" => "250",
         "area" => "Eastside",
         "status" => "active",
       )
