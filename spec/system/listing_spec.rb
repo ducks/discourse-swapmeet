@@ -42,6 +42,29 @@ RSpec.describe "Swapmeet listings" do
     expect(page).to have_css(".swapmeet-listing-badge .swapmeet-price", text: "$200")
   end
 
+  it "lets the seller mark a listing sold and relist it" do
+    topic = Fabricate(:topic, user:, category: for_sale)
+    Fabricate(:post, topic:, user:)
+    SwapmeetListing.create!(
+      topic:,
+      currency: "USD",
+      price_cents: 5000,
+      expires_at: 30.days.from_now,
+    )
+
+    topic_page.visit_topic(topic)
+    find(".swapmeet-mark-sold").click
+
+    expect(page).to have_css(".swapmeet-listing-header .swapmeet-status", text: "SOLD")
+    expect(page).to have_no_css(".swapmeet-mark-sold")
+    expect(topic.reload).to be_closed
+
+    find(".swapmeet-renew").click
+    expect(page).to have_no_css(".swapmeet-listing-header .swapmeet-status")
+    expect(page).to have_css(".swapmeet-mark-sold")
+    expect(topic.reload).not_to be_closed
+  end
+
   it "hides listing fields outside swapmeet categories" do
     other = Fabricate(:category)
     visit("/c/#{other.slug}/#{other.id}")

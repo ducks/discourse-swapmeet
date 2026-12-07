@@ -76,3 +76,14 @@
     width: 8em;
   }
 }
+
+.swapmeet-listing-header .swapmeet-actions {
+  display: flex;
+  gap: 0.5em;
+  margin-left: auto;
+}
+
+.swapmeet-status.--expired {
+  background: var(--danger-low);
+  color: var(--danger);
+}

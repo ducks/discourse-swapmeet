@@ -73,6 +73,23 @@ RSpec.describe "Swapmeet listing authoring" do
       expect(creator.create).to be_nil
       expect(creator.errors.full_messages).to include(I18n.t("swapmeet.errors.area_required"))
     end
+
+    it "enforces the active listing cap for non-staff" do
+      SiteSetting.swapmeet_max_active_listings = 1
+      create_topic(category: for_sale)
+
+      creator =
+        PostCreator.new(
+          user,
+          title: "Second listing for the cap check",
+          raw: "Another thing for sale, priced to move quickly.",
+          category: for_sale.id,
+        )
+      expect(creator.create).to be_nil
+      expect(creator.errors.full_messages).to include(
+        I18n.t("swapmeet.errors.too_many_listings", count: 1),
+      )
+    end
   end
 
   describe "editing" do

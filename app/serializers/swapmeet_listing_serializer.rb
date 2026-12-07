@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class SwapmeetListingSerializer < ApplicationSerializer
-  attributes :price_cents, :price, :currency, :area, :status, :expires_at, :closed_at
+  attributes :price_cents, :price, :currency, :area, :status, :expires_at, :renewed_at, :closed_at
 
   # Amount in the form the composer accepts back: "40" or "40.50".
   def price

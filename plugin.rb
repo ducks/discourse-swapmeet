@@ -29,6 +29,26 @@ module ::DiscourseSwapmeet
   def self.areas
     SiteSetting.swapmeet_areas.split("|").map(&:strip).reject(&:empty?)
   end
+
+  def self.can_manage?(guardian, topic)
+    return false if guardian.anonymous?
+    guardian.user.id == topic.user_id || guardian.can_moderate?(topic)
+  end
+
+  # Listing JSON plus the viewer's permissions, for the topic page and the
+  # lifecycle endpoints. Topic lists use the bare serializer.
+  def self.serialize_listing(listing, guardian)
+    json = SwapmeetListingSerializer.new(listing, root: false).as_json
+    can_manage = can_manage?(guardian, listing.topic)
+    renewable_at = ListingLifecycle.renewable_at(listing)
+    json.merge(
+      can_mark_sold: can_manage && listing.status != "sold",
+      can_renew:
+        can_manage &&
+          (listing.status != "active" || (Time.zone.now >= renewable_at && !listing.topic.closed?)),
+      renewable_at: listing.status == "active" ? renewable_at : nil,
+    )
+  end
 end
 
 require_relative "lib/discourse_swapmeet/engine"
@@ -38,6 +58,10 @@ after_initialize do
   require_relative "app/serializers/swapmeet_listing_serializer"
   require_relative "lib/discourse_swapmeet/listing_params"
   require_relative "lib/discourse_swapmeet/listing_writer"
+  require_relative "lib/discourse_swapmeet/listing_lifecycle"
+  require_relative "lib/discourse_swapmeet/listing_limit"
+  require_relative "app/controllers/discourse_swapmeet/listings_controller"
+  require_relative "app/jobs/scheduled/swapmeet_expire_listings"
 
   reloadable_patch { Topic.has_one :swapmeet_listing }
 
@@ -49,6 +73,15 @@ after_initialize do
 
     params = DiscourseSwapmeet::ListingParams.new(creator.opts, creating: true)
     params.errors.each { |error| topic.errors.add(:base, error) }
+    if topic.user && DiscourseSwapmeet::ListingLimit.exceeded?(topic.user)
+      topic.errors.add(
+        :base,
+        I18n.t(
+          "swapmeet.errors.too_many_listings",
+          count: SiteSetting.swapmeet_max_active_listings,
+        ),
+      )
+    end
   end
 
   on(:topic_created) do |topic, opts, _user|
@@ -84,16 +117,15 @@ after_initialize do
 
   register_topic_preloader_associations(:swapmeet_listing) { SiteSetting.swapmeet_enabled }
 
-  %i[topic_view topic_list_item].each do |serializer|
-    add_to_serializer(
-      serializer,
-      :swapmeet_listing,
-      include_condition: -> do
-        (serializer == :topic_view ? object.topic : object).swapmeet_listing.present?
-      end,
-    ) do
-      topic = serializer == :topic_view ? object.topic : object
-      SwapmeetListingSerializer.new(topic.swapmeet_listing, root: false).as_json
-    end
-  end
+  add_to_serializer(
+    :topic_view,
+    :swapmeet_listing,
+    include_condition: -> { object.topic.swapmeet_listing.present? },
+  ) { DiscourseSwapmeet.serialize_listing(object.topic.swapmeet_listing, scope) }
+
+  add_to_serializer(
+    :topic_list_item,
+    :swapmeet_listing,
+    include_condition: -> { object.swapmeet_listing.present? },
+  ) { SwapmeetListingSerializer.new(object.swapmeet_listing, root: false).as_json }
 end
