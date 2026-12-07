@@ -2,3 +2,20 @@ plugins:
   swapmeet_enabled:
     default: true
     client: true
+  swapmeet_categories:
+    type: category_list
+    default: ""
+    client: true
+  swapmeet_areas:
+    type: list
+    list_type: simple
+    default: ""
+    client: true
+  swapmeet_currency:
+    default: "USD"
+    client: true
+    regex: "^[A-Z]{3}$"
+  swapmeet_listing_days:
+    default: 30
+    min: 1
+    max: 365

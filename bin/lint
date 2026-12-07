@@ -1,5 +1,18 @@
 #!/usr/bin/env bash
+# Lints with core's toolchain inside the dv agent. Core's bin/lint treats this
+# as an external plugin and wants its own Gemfile.lock and pnpm lockfile.
 set -euo pipefail
 
 agent=${DV_AGENT:-swapmeet}
-dv run --name "$agent" -- bash -lc "cd /var/www/discourse && bin/lint plugins/discourse-swapmeet"
+dv run --name "$agent" -- bash -lc '
+  set -euo pipefail
+  cd /var/www/discourse
+  p=plugins/discourse-swapmeet
+  mapfile -t rb < <(cd "$p" && git ls-files -co --exclude-standard "*.rb" | sed "s|^|$p/|")
+  mapfile -t js < <(cd "$p" && git ls-files -co --exclude-standard "*.js" "*.gjs" "*.mjs" | sed "s|^|$p/|")
+  mapfile -t pretty < <(cd "$p" && git ls-files -co --exclude-standard "*.js" "*.gjs" "*.scss" "*.yml" | sed "s|^|$p/|")
+  bundle exec rubocop "${rb[@]}"
+  bundle exec stree check "${rb[@]}"
+  if [ ${#js[@]} -gt 0 ]; then pnpm exec eslint --no-warn-ignored "${js[@]}"; fi
+  pnpm exec prettier --check "${pretty[@]}"
+'
