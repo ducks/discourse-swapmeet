@@ -3,6 +3,9 @@ en:
     swapmeet:
       free: "Free"
       expires_on: "Expires %{date}"
+      mark_sold: "Mark sold"
+      renew: "Renew"
+      relist: "Relist"
       status:
         active: "Active"
         sold: "Sold"

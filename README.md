@@ -24,8 +24,19 @@ privately; listings expire and can be renewed.
   categories (a select when areas are configured). Topic lists show price,
   area, and a sold/expired badge after the title; the topic page shows a
   listing header with the expiry date.
+- **Lifecycle.** The seller (or a moderator) can mark a listing sold, which
+  closes the topic. Renew extends `expires_at` and bumps the topic; an active
+  listing can be renewed once `swapmeet_renew_after_days` have passed, while
+  sold and expired listings can always be relisted (reopening the topic).
+  An hourly job expires listings past `expires_at` and closes their topics.
+  Topics a moderator closed are never reopened by a renew.
+- **Limits.** `swapmeet_max_active_listings` caps active listings per user
+  on creation and relist; staff are exempt.
 - **Serialization.** Topic view and topic list items carry a
-  `swapmeet_listing` object; the list preloads it in one query.
+  `swapmeet_listing` object; the list preloads it in one query. The topic
+  view adds `can_mark_sold`, `can_renew` and `renewable_at` for the viewer.
+- **Endpoints.** `POST /swapmeet/listings/:topic_id/sold` and `.../renew`
+  return the updated listing, or 422 with the reason a transition is refused.
 
 ## Settings
 
@@ -35,6 +46,8 @@ privately; listings expire and can be renewed.
 | `swapmeet_areas` | none | allowed areas; empty = free text |
 | `swapmeet_currency` | `USD` | ISO 4217 code stamped on new listings |
 | `swapmeet_listing_days` | 30 | days until a listing expires |
+| `swapmeet_renew_after_days` | 3 | days before an active listing can be renewed again |
+| `swapmeet_max_active_listings` | 0 | active listings per user; 0 = unlimited |
 
 ## Development
 

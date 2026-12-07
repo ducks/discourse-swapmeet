@@ -5,9 +5,17 @@ en:
     swapmeet_areas: "Areas a listing can be posted in. Leave empty to allow any free-text location."
     swapmeet_currency: "ISO 4217 currency code for listing prices."
     swapmeet_listing_days: "Days a listing stays active before it expires."
+    swapmeet_renew_after_days: "Days after posting or renewing before an active listing can be renewed again. Expired and sold listings can always be relisted."
+    swapmeet_max_active_listings: "Maximum active listings per user. 0 means unlimited. Staff are exempt."
   swapmeet:
     errors:
       invalid_price: "Price must be a plain amount like 40 or 40.50."
       area_too_long: "Area must be 100 characters or fewer."
       unknown_area: "Pick one of the configured areas."
       area_required: "Pick an area for this listing."
+      already_sold: "This listing is already marked sold."
+      renew_too_soon: "This listing was posted or renewed too recently to renew again."
+      topic_closed: "This topic was closed by a moderator and cannot be renewed."
+      too_many_listings:
+        one: "You can have at most %{count} active listing."
+        other: "You can have at most %{count} active listings."
