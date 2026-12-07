@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+agent=${DV_AGENT:-swapmeet}
+dv run --name "$agent" -- bash -lc "cd /var/www/discourse && bin/lint plugins/discourse-swapmeet"

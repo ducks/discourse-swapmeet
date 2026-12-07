@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Runs the plugin's rspec suite inside the dv agent. Extra args replace the
+# default spec path, e.g. bin/check plugins/discourse-swapmeet/spec/models
+set -euo pipefail
+
+agent=${DV_AGENT:-swapmeet}
+specs=${*:-plugins/discourse-swapmeet/spec}
+dv run --name "$agent" -- bash -lc "
+  set -euo pipefail
+  cd /var/www/discourse
+  export RAILS_ENV=test LOAD_PLUGINS=1
+  bin/rake db:migrate >/dev/null
+  bin/rspec $specs
+"
