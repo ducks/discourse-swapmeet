@@ -16,3 +16,23 @@ en:
         area: "Area"
         area_placeholder: "Neighborhood or town"
         pick_area: "Pick an area"
+      filters:
+        price: "Price"
+        min: "min"
+        max: "max"
+        min_label: "Minimum price"
+        max_label: "Maximum price"
+        any_area: "Any area"
+        show: "Show"
+        sort_by: "Sort"
+        apply: "Search"
+        reset: "Reset"
+        status:
+          active: "Active"
+          sold: "Sold"
+          expired: "Expired"
+          all: "All"
+        sort:
+          latest: "Newest"
+          price_asc: "Price: low to high"
+          price_desc: "Price: high to low"

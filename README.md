@@ -32,6 +32,14 @@ privately; listings expire and can be renewed.
   Topics a moderator closed are never reopened by a renew.
 - **Limits.** `swapmeet_max_active_listings` caps active listings per user
   on creation and relist; staff are exempt.
+- **Browsing.** Listing categories get a filter bar: price range, area,
+  status (active by default; sold, expired, all) and sort (newest, price low
+  to high, high to low). Filters are topic list params
+  (`swapmeet_min_price`, `swapmeet_max_price`, `swapmeet_area`,
+  `swapmeet_status`, `order=swapmeet_price`) so URLs are shareable and the
+  JSON lists accept them too. Area matches exactly when areas are configured,
+  substring otherwise. Unpriced listings sort last and drop out of price
+  filters. Lists outside listing categories keep sold/expired listings.
 - **Serialization.** Topic view and topic list items carry a
   `swapmeet_listing` object; the list preloads it in one query. The topic
   view adds `can_mark_sold`, `can_renew` and `renewable_at` for the viewer.
