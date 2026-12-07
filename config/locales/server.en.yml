@@ -1,3 +1,13 @@
 en:
   site_settings:
     swapmeet_enabled: "Enable swapmeet classifieds."
+    swapmeet_categories: "Categories whose topics are listings. Subcategories of these count too."
+    swapmeet_areas: "Areas a listing can be posted in. Leave empty to allow any free-text location."
+    swapmeet_currency: "ISO 4217 currency code for listing prices."
+    swapmeet_listing_days: "Days a listing stays active before it expires."
+  swapmeet:
+    errors:
+      invalid_price: "Price must be a plain amount like 40 or 40.50."
+      area_too_long: "Area must be 100 characters or fewer."
+      unknown_area: "Pick one of the configured areas."
+      area_required: "Pick an area for this listing."
