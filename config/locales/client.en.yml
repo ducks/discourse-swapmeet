@@ -1,3 +1,15 @@
 en:
   js:
-    swapmeet: {}
+    swapmeet:
+      free: "Free"
+      expires_on: "Expires %{date}"
+      status:
+        active: "Active"
+        sold: "Sold"
+        expired: "Expired"
+      composer:
+        price: "Price"
+        price_placeholder: "40, or 0 for free"
+        area: "Area"
+        area_placeholder: "Neighborhood or town"
+        pick_area: "Pick an area"

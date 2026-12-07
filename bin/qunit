@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+agent=${DV_AGENT:-swapmeet}
+dv run --name "$agent" -- bash -lc \
+  'cd /var/www/discourse && LOAD_PLUGINS=1 bin/rake "plugin:qunit[discourse-swapmeet]"'

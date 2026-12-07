@@ -20,6 +20,10 @@ privately; listings expire and can be renewed.
   and area changes appear in the post's revision history.
 - **Areas.** `swapmeet_areas` is an optional fixed list. When set, new
   listings must pick one; when empty, area is free text.
+- **UI.** Price and area fields appear in the composer for listing
+  categories (a select when areas are configured). Topic lists show price,
+  area, and a sold/expired badge after the title; the topic page shows a
+  listing header with the expiry date.
 - **Serialization.** Topic view and topic list items carry a
   `swapmeet_listing` object; the list preloads it in one query.
 
@@ -38,7 +42,8 @@ Specs and lint run inside a [dv](https://github.com/discourse/dv) agent with
 this checkout bind-mounted:
 
     dv new swapmeet --plugin-local "$PWD"
-    make test      # bin/check [spec paths...]
+    make test      # rspec incl. system specs: bin/check [spec paths...]
+    make qunit
     make lint      # core's rubocop/stree/eslint/prettier on plugin files
     make install-hooks
 

@@ -1,0 +1,78 @@
+.swapmeet-listing-badge {
+  display: inline-flex;
+  gap: 0.5em;
+  margin-left: 0.5em;
+  font-size: var(--font-down-1);
+  vertical-align: middle;
+}
+
+.swapmeet-listing-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75em;
+  margin-bottom: 1em;
+
+  .swapmeet-price {
+    font-size: var(--font-up-2);
+  }
+
+  .swapmeet-expires {
+    color: var(--primary-medium);
+    font-size: var(--font-down-1);
+  }
+}
+
+.swapmeet-price {
+  font-weight: bold;
+  color: var(--primary);
+}
+
+.swapmeet-area {
+  color: var(--primary-medium);
+
+  &::before {
+    content: "(";
+  }
+
+  &::after {
+    content: ")";
+  }
+}
+
+.swapmeet-status {
+  padding: 0 0.4em;
+  border-radius: var(--d-border-radius);
+  text-transform: uppercase;
+  font-size: var(--font-down-1);
+  background: var(--primary-low);
+  color: var(--primary-high);
+
+  &.--sold {
+    background: var(--success-low);
+    color: var(--success);
+  }
+}
+
+.swapmeet-composer-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em;
+  margin-bottom: 0.5em;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0;
+  }
+
+  input,
+  select {
+    margin: 0;
+  }
+
+  .swapmeet-composer-price input {
+    width: 8em;
+  }
+}
