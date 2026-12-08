@@ -58,6 +58,26 @@ RSpec.describe "Swapmeet browse filters" do
       titles.index { _1.include?("Leather couch") }
   end
 
+  it "switches to a remembered gallery view" do
+    upload = Fabricate(:image_upload)
+    couch.update!(image_upload: upload)
+
+    visit("/c/#{swapmeet.slug}/#{swapmeet.id}")
+    find(".swapmeet-view-gallery").click
+
+    expect(page).to have_css(".swapmeet-card", count: 2)
+    expect(page).to have_css(".swapmeet-card[data-topic-id='#{couch.id}'] img")
+    expect(page).to have_css(".swapmeet-card[data-topic-id='#{lamp.id}'] .swapmeet-card__no-image")
+    expect(page).to have_css(".swapmeet-filters")
+
+    page.refresh
+    expect(page).to have_css(".swapmeet-card", count: 2)
+
+    find(".swapmeet-view-list").click
+    expect(topic_list).to have_topic(couch)
+    expect(page).to have_no_css(".swapmeet-card")
+  end
+
   it "does not show the filter bar on other categories" do
     visit("/c/#{other.slug}/#{other.id}")
     expect(page).to have_css(".topic-list, .no-topics-footer, .empty-state", wait: 5)
