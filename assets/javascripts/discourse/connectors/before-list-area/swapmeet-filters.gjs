@@ -5,6 +5,7 @@ import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import DButton from "discourse/ui-kit/d-button";
+import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import { i18n } from "discourse-i18n";
 import {
   isListingCategory,
@@ -19,6 +20,7 @@ export default class SwapmeetFilters extends Component {
   @service router;
   @service site;
   @service siteSettings;
+  @service swapmeetView;
 
   @tracked minPrice = this.queryParams.swapmeet_min_price || "";
   @tracked maxPrice = this.queryParams.swapmeet_max_price || "";
@@ -91,6 +93,11 @@ export default class SwapmeetFilters extends Component {
         ascending: this.sort === "price_asc" ? "true" : null,
       },
     });
+  }
+
+  @action
+  setView(mode) {
+    this.swapmeetView.set(mode);
   }
 
   @action
@@ -185,6 +192,26 @@ export default class SwapmeetFilters extends Component {
           @action={{this.reset}}
           @label="swapmeet.filters.reset"
         />
+        <span class="swapmeet-view-toggle">
+          <DButton
+            class={{dConcatClass
+              "btn-flat swapmeet-view-list"
+              (if this.swapmeetView.isGallery "" "--active")
+            }}
+            @action={{fn this.setView "list"}}
+            @icon="list"
+            @title="swapmeet.gallery.list_view"
+          />
+          <DButton
+            class={{dConcatClass
+              "btn-flat swapmeet-view-gallery"
+              (if this.swapmeetView.isGallery "--active")
+            }}
+            @action={{fn this.setView "gallery"}}
+            @icon="table-cells"
+            @title="swapmeet.gallery.gallery_view"
+          />
+        </span>
       </form>
     {{/if}}
   </template>

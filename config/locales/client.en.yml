@@ -36,3 +36,9 @@ en:
           latest: "Newest"
           price_asc: "Price: low to high"
           price_desc: "Price: high to low"
+      gallery:
+        list_view: "List view"
+        gallery_view: "Gallery view"
+        no_image: "No photo"
+        load_more: "Load more"
+        empty: "No listings match."

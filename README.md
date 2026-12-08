@@ -40,6 +40,10 @@ privately; listings expire and can be renewed.
   JSON lists accept them too. Area matches exactly when areas are configured,
   substring otherwise. Unpriced listings sort last and drop out of price
   filters. Lists outside listing categories keep sold/expired listings.
+- **Gallery.** A list/gallery toggle in the filter bar swaps the topic list
+  for a card grid (first image, price, status, title, area) with a load-more
+  button. The choice is remembered per browser and only applies to listing
+  categories.
 - **Serialization.** Topic view and topic list items carry a
   `swapmeet_listing` object; the list preloads it in one query. The topic
   view adds `can_mark_sold`, `can_renew` and `renewable_at` for the viewer.
