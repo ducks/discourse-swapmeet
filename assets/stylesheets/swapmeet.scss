@@ -4,6 +4,21 @@
   margin-left: 0.5em;
   font-size: var(--font-down-1);
   vertical-align: middle;
+  align-items: center;
+
+  .swapmeet-expires {
+    color: var(--primary-medium);
+  }
+
+  .swapmeet-list-actions {
+    display: inline-flex;
+    gap: 0.25em;
+
+    .btn {
+      font-size: var(--font-down-1);
+      padding: 0.25em 0.5em;
+    }
+  }
 }
 
 .swapmeet-listing-header {

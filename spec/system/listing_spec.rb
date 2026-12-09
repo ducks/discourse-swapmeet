@@ -86,7 +86,7 @@ RSpec.describe "Swapmeet listings" do
   end
 
   it "asks logged-out visitors to log in before replying" do
-    seller = Fabricate(:user)
+    seller = Fabricate(:user, trust_level: TrustLevel[2])
     topic = Fabricate(:topic, user: seller, category: for_sale)
     Fabricate(:post, topic:, user: seller)
     SwapmeetListing.create!(topic:, currency: "USD", expires_at: 30.days.from_now)
@@ -105,6 +105,50 @@ RSpec.describe "Swapmeet listings" do
     topic_page.visit_topic(topic)
     expect(page).to have_css(".swapmeet-listing-header")
     expect(page).to have_no_css(".swapmeet-reply-to-seller")
+  end
+
+  it "lists a seller's listings on their profile with inline actions" do
+    active = Fabricate(:topic, user:, category: for_sale, title: "Brass floor lamp for sale")
+    Fabricate(:post, topic: active, user:)
+    SwapmeetListing.create!(topic: active, currency: "USD", expires_at: 30.days.from_now)
+    sold = Fabricate(:topic, user:, category: for_sale, title: "Standing desk for sale")
+    Fabricate(:post, topic: sold, user:)
+    SwapmeetListing.create!(
+      topic: sold,
+      status: "sold",
+      currency: "USD",
+      expires_at: 30.days.from_now,
+    )
+    sold.update!(closed: true)
+
+    visit("/u/#{user.username}/activity")
+    find(".user-nav__activity-swapmeet-listings a").click
+
+    lamp_row = find(".topic-list-item[data-topic-id=\"#{active.id}\"]")
+    desk_row = find(".topic-list-item[data-topic-id=\"#{sold.id}\"]")
+    expect(desk_row).to have_css(".swapmeet-status", text: "SOLD")
+    expect(desk_row).to have_css(".swapmeet-renew", text: "Relist")
+
+    lamp_row.find(".swapmeet-mark-sold").click
+    expect(page).to have_css(
+      ".topic-list-item[data-topic-id=\"#{active.id}\"] .swapmeet-status",
+      text: "SOLD",
+    )
+    expect(page).to have_current_path("/u/#{user.username}/activity/listings")
+    expect(active.reload.swapmeet_listing.status).to eq("sold")
+  end
+
+  it "shows another user's listings without actions" do
+    seller = Fabricate(:user, trust_level: TrustLevel[2])
+    topic = Fabricate(:topic, user: seller, category: for_sale, title: "Brass floor lamp for sale")
+    Fabricate(:post, topic:, user: seller)
+    SwapmeetListing.create!(topic:, currency: "USD", expires_at: 30.days.from_now)
+
+    visit("/u/#{seller.username}/activity/listings")
+    expect(page).to have_css(
+      ".topic-list-item[data-topic-id=\"#{topic.id}\"] .swapmeet-listing-badge",
+    )
+    expect(page).to have_no_css(".swapmeet-mark-sold")
   end
 
   it "hides listing fields outside swapmeet categories" do
