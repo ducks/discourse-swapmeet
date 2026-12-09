@@ -5,15 +5,23 @@ module DiscourseSwapmeet
   # category's About topic) are kept unless a price or area filter is set.
   # Inside listing categories, only active listings show unless
   # swapmeet_status asks for something else ("all", "sold", "expired").
+  # swapmeet_listings_only=true drops non-listing topics, for a seller's
+  # listings page built on the created-by list.
   module ListingFilter
-    PARAMS = %i[swapmeet_min_price swapmeet_max_price swapmeet_area swapmeet_status].freeze
+    PARAMS = %i[
+      swapmeet_min_price
+      swapmeet_max_price
+      swapmeet_area
+      swapmeet_status
+      swapmeet_listings_only
+    ].freeze
     STATUSES = %w[all active sold expired].freeze
     PRICE_ORDER = "swapmeet_price"
 
     def self.apply(results, topic_query)
       opts = topic_query.options
       listings = SwapmeetListing.all
-      narrowed = false
+      narrowed = opts[:swapmeet_listings_only].to_s == "true"
 
       if (min = price_cents(opts[:swapmeet_min_price]))
         listings = listings.where("price_cents >= ?", min)

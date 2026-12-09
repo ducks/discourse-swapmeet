@@ -49,10 +49,15 @@ privately; listings expire and can be renewed.
   listing and linking back to it. It follows core PM rules (who may send
   PMs, the seller's PM preference, suspensions) and is hidden from the
   seller. Logged-out visitors get the button as a login prompt.
+- **Seller listings.** Profiles get a "Listings" activity tab: the user's
+  listings in every status, built on core's created-by list with
+  `swapmeet_listings_only=true`. The seller (or a moderator) gets mark sold,
+  renew and relist inline. Core's profile visibility rules apply, including
+  `hide_new_user_profiles`.
 - **Serialization.** Topic view and topic list items carry a
-  `swapmeet_listing` object; the list preloads it in one query. The topic
-  view adds `can_mark_sold`, `can_renew`, `renewable_at` and
-  `can_contact_seller` for the viewer.
+  `swapmeet_listing` object with `can_mark_sold`, `can_renew` and
+  `renewable_at` for the viewer; the list preloads it in one query. The topic
+  view also adds `can_contact_seller`.
 - **Endpoints.** `POST /swapmeet/listings/:topic_id/sold` and `.../renew`
   return the updated listing, or 422 with the reason a transition is refused.
 

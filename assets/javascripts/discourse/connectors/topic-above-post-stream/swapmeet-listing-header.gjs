@@ -1,13 +1,11 @@
 import Component from "@glimmer/component";
-import { tracked } from "@glimmer/tracking";
 import { action, get } from "@ember/object";
 import { service } from "@ember/service";
 import routeAction from "discourse/helpers/route-action";
-import { ajax } from "discourse/lib/ajax";
-import { popupAjaxError } from "discourse/lib/ajax-error";
 import { getAbsoluteURL } from "discourse/lib/get-url";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
+import SwapmeetListingActions from "../../components/swapmeet-listing-actions.gjs";
 import SwapmeetPrice from "../../components/swapmeet-price.gjs";
 import SwapmeetStatus from "../../components/swapmeet-status.gjs";
 import { formatExpiry } from "../../lib/swapmeet.js";
@@ -15,9 +13,6 @@ import { formatExpiry } from "../../lib/swapmeet.js";
 export default class SwapmeetListingHeader extends Component {
   @service composer;
   @service currentUser;
-  @service router;
-
-  @tracked saving = false;
 
   get topic() {
     return this.args.outletArgs.model;
@@ -47,33 +42,6 @@ export default class SwapmeetListingHeader extends Component {
         url: getAbsoluteURL(get(this.topic, "url")),
       }),
     });
-  }
-
-  @action
-  markSold() {
-    return this.transition("sold");
-  }
-
-  @action
-  renew() {
-    return this.transition("renew");
-  }
-
-  async transition(kind) {
-    this.saving = true;
-    try {
-      const listing = await ajax(
-        `/swapmeet/listings/${this.topic.id}/${kind}`,
-        { type: "POST" }
-      );
-      this.topic.set("swapmeet_listing", listing);
-      // Pick up the topic's closed state and the small-action post.
-      this.router.refresh();
-    } catch (e) {
-      popupAjaxError(e);
-    } finally {
-      this.saving = false;
-    }
   }
 
   <template>
@@ -108,28 +76,10 @@ export default class SwapmeetListingHeader extends Component {
               @label="swapmeet.reply_to_seller"
             />
           {{/if}}
-          {{#if this.listing.can_mark_sold}}
-            <DButton
-              class="btn-default swapmeet-mark-sold"
-              @action={{this.markSold}}
-              @disabled={{this.saving}}
-              @icon="check"
-              @label="swapmeet.mark_sold"
-            />
-          {{/if}}
-          {{#if this.listing.can_renew}}
-            <DButton
-              class="btn-default swapmeet-renew"
-              @action={{this.renew}}
-              @disabled={{this.saving}}
-              @icon="arrows-rotate"
-              @label={{if
-                (eq this.listing.status "active")
-                "swapmeet.renew"
-                "swapmeet.relist"
-              }}
-            />
-          {{/if}}
+          <SwapmeetListingActions
+            @listing={{this.listing}}
+            @topic={{this.topic}}
+          />
         </span>
       </div>
     {{/if}}

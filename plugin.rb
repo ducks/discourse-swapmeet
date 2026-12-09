@@ -36,18 +36,26 @@ module ::DiscourseSwapmeet
   end
 
   # Listing JSON plus the viewer's permissions, for the topic page and the
-  # lifecycle endpoints. Topic lists use the bare serializer.
+  # lifecycle endpoints.
   def self.serialize_listing(listing, guardian)
+    serialize_list_item(listing, listing.topic, guardian).merge(
+      can_contact_seller: can_contact_seller?(guardian, listing),
+    )
+  end
+
+  # Topic list rows get the manage permissions too, so a seller's listings
+  # page can offer sold/renew inline. The PM check is left out: it loads the
+  # seller's options per row.
+  def self.serialize_list_item(listing, topic, guardian)
     json = SwapmeetListingSerializer.new(listing, root: false).as_json
-    can_manage = can_manage?(guardian, listing.topic)
+    can_manage = can_manage?(guardian, topic)
     renewable_at = ListingLifecycle.renewable_at(listing)
     json.merge(
       can_mark_sold: can_manage && listing.status != "sold",
       can_renew:
         can_manage &&
-          (listing.status != "active" || (Time.zone.now >= renewable_at && !listing.topic.closed?)),
+          (listing.status != "active" || (Time.zone.now >= renewable_at && !topic.closed?)),
       renewable_at: listing.status == "active" ? renewable_at : nil,
-      can_contact_seller: can_contact_seller?(guardian, listing),
     )
   end
 
@@ -127,7 +135,7 @@ after_initialize do
   end
 
   # add_custom_filter both whitelists a list param and runs a block for every
-  # list. All four params are handled together in the first block.
+  # list. All params are handled together in the first block.
   DiscourseSwapmeet::ListingFilter::PARAMS.each_with_index do |param, index|
     TopicQuery.add_custom_filter(param) do |results, topic_query|
       if index.zero? && SiteSetting.swapmeet_enabled
@@ -154,5 +162,5 @@ after_initialize do
     :topic_list_item,
     :swapmeet_listing,
     include_condition: -> { object.swapmeet_listing.present? },
-  ) { SwapmeetListingSerializer.new(object.swapmeet_listing, root: false).as_json }
+  ) { DiscourseSwapmeet.serialize_list_item(object.swapmeet_listing, object, scope) }
 end
