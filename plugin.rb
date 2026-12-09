@@ -47,7 +47,17 @@ module ::DiscourseSwapmeet
         can_manage &&
           (listing.status != "active" || (Time.zone.now >= renewable_at && !listing.topic.closed?)),
       renewable_at: listing.status == "active" ? renewable_at : nil,
+      can_contact_seller: can_contact_seller?(guardian, listing),
     )
+  end
+
+  def self.can_contact_seller?(guardian, listing)
+    topic = listing.topic
+    seller = topic.user
+    return false if !guardian.authenticated? || seller.nil?
+    return false if guardian.user.id == seller.id
+    return false if listing.status != "active" || topic.closed?
+    guardian.can_send_private_message?(seller)
   end
 end
 
