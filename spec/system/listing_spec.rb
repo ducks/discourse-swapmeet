@@ -65,6 +65,48 @@ RSpec.describe "Swapmeet listings" do
     expect(topic.reload).not_to be_closed
   end
 
+  it "opens a private message to the seller" do
+    seller = Fabricate(:user, username: "dresser_seller")
+    topic = Fabricate(:topic, user: seller, category: for_sale, title: "Mid-century walnut dresser")
+    Fabricate(:post, topic:, user: seller)
+    SwapmeetListing.create!(topic:, currency: "USD", expires_at: 30.days.from_now)
+
+    topic_page.visit_topic(topic)
+    find(".swapmeet-reply-to-seller").click
+
+    expect(composer).to be_opened
+    expect(page).to have_css("#private-message-users", text: "dresser_seller")
+    expect(composer).to have_input_title("Re: Mid-century walnut dresser")
+    expect(composer).to have_value("About your listing: #{topic.url}")
+
+    composer.submit
+    expect(page).to have_current_path(%r{\A/t/})
+    message = Topic.private_messages.last
+    expect(message.topic_allowed_users.pluck(:user_id)).to contain_exactly(user.id, seller.id)
+  end
+
+  it "asks logged-out visitors to log in before replying" do
+    seller = Fabricate(:user)
+    topic = Fabricate(:topic, user: seller, category: for_sale)
+    Fabricate(:post, topic:, user: seller)
+    SwapmeetListing.create!(topic:, currency: "USD", expires_at: 30.days.from_now)
+
+    Capybara.reset_sessions!
+    topic_page.visit_topic(topic)
+    find(".swapmeet-reply-to-seller").click
+    expect(page).to have_css("#login-account-name")
+  end
+
+  it "hides the reply button from the seller" do
+    topic = Fabricate(:topic, user:, category: for_sale)
+    Fabricate(:post, topic:, user:)
+    SwapmeetListing.create!(topic:, currency: "USD", expires_at: 30.days.from_now)
+
+    topic_page.visit_topic(topic)
+    expect(page).to have_css(".swapmeet-listing-header")
+    expect(page).to have_no_css(".swapmeet-reply-to-seller")
+  end
+
   it "hides listing fields outside swapmeet categories" do
     other = Fabricate(:category)
     visit("/c/#{other.slug}/#{other.id}")

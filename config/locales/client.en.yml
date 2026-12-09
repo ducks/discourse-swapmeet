@@ -6,6 +6,9 @@ en:
       mark_sold: "Mark sold"
       renew: "Renew"
       relist: "Relist"
+      reply_to_seller: "Reply to seller"
+      reply_title: "Re: %{title}"
+      reply_body: "About your listing: %{url}"
       status:
         active: "Active"
         sold: "Sold"

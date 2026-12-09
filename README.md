@@ -44,9 +44,15 @@ privately; listings expire and can be renewed.
   for a card grid (first image, price, status, title, area) with a load-more
   button. The choice is remembered per browser and only applies to listing
   categories.
+- **Contacting the seller.** Active, open listings show a "Reply to seller"
+  button that opens a private message to the seller, titled after the
+  listing and linking back to it. It follows core PM rules (who may send
+  PMs, the seller's PM preference, suspensions) and is hidden from the
+  seller. Logged-out visitors get the button as a login prompt.
 - **Serialization.** Topic view and topic list items carry a
   `swapmeet_listing` object; the list preloads it in one query. The topic
-  view adds `can_mark_sold`, `can_renew` and `renewable_at` for the viewer.
+  view adds `can_mark_sold`, `can_renew`, `renewable_at` and
+  `can_contact_seller` for the viewer.
 - **Endpoints.** `POST /swapmeet/listings/:topic_id/sold` and `.../renew`
   return the updated listing, or 422 with the reason a transition is refused.
 
