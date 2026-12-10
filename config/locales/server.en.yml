@@ -8,7 +8,11 @@ en:
     swapmeet_renew_after_days: "Days after posting or renewing before an active listing can be renewed again. Expired and sold listings can always be relisted."
     swapmeet_max_active_listings: "Maximum active listings per user. 0 means unlimited. Staff are exempt."
     swapmeet_max_saved_searches: "Maximum saved searches per user."
+    swapmeet_saved_search_digest: "Email users a daily digest of new listings matching their saved searches that they haven't seen on the site."
   swapmeet:
+    free: "Free"
+    unsubscribe:
+      digest: "Stop emailing me saved search matches"
     errors:
       invalid_price: "Price must be a plain amount like 40 or 40.50."
       area_too_long: "Area must be 100 characters or fewer."
@@ -24,3 +28,18 @@ en:
         one: "You can have at most %{count} saved search."
         other: "You can have at most %{count} saved searches."
       price_range_order: "Minimum price can't be more than the maximum."
+  swapmeet_mailer:
+    saved_search_digest:
+      title: "Saved search digest"
+      subject_template:
+        one: "[%{email_prefix}] %{count} new listing matches your saved searches"
+        other: "[%{email_prefix}] %{count} new listings match your saved searches"
+      text_body_template: |
+        New listings matching your saved searches:
+
+        %{listings}
+
+        [Manage your saved searches](%{saved_searches_url})
+      more:
+        one: "- and %{count} more"
+        other: "- and %{count} more"

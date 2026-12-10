@@ -17,6 +17,7 @@ en:
         about: "You get a notification when a new listing matches one of these searches."
         empty: "No saved searches yet. Filter a listing category and press \"Save search\"."
         delete: "Delete saved search"
+        digest: "Also email me a daily digest of matches I haven't seen"
         any_price: "Any price"
         price_range: "%{min} - %{max}"
         price_min: "%{min} and up"

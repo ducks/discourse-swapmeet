@@ -69,6 +69,18 @@ RSpec.describe DiscourseSwapmeet::SavedSearchesController do
       expect(SwapmeetSavedSearch.where(user:).count).to eq(1)
     end
 
+    it "reports and toggles the digest preference" do
+      get "/swapmeet/saved_searches.json"
+      expect(response.parsed_body["digest_enabled"]).to eq(true)
+
+      put "/swapmeet/saved_searches/digest.json", params: { enabled: false }
+      expect(response.status).to eq(200)
+      expect(SwapmeetDigestPreference.enabled_for?(user)).to eq(false)
+
+      get "/swapmeet/saved_searches.json"
+      expect(response.parsed_body["digest_enabled"]).to eq(false)
+    end
+
     it "only lists and deletes the user's own searches" do
       mine = SwapmeetSavedSearch.create!(user:, category: for_sale)
       theirs = SwapmeetSavedSearch.create!(user: other_user, category: for_sale)

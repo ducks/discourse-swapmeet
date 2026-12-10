@@ -1,6 +1,7 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
+import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
@@ -15,6 +16,11 @@ export default class SwapmeetSavedSearches extends Component {
   @service siteSettings;
 
   @tracked searches = this.args.searches || [];
+  @tracked digestOverride = null;
+
+  get digestEnabled() {
+    return this.digestOverride ?? this.args.digestEnabled;
+  }
 
   get rows() {
     return this.searches.map((search) => ({
@@ -22,6 +28,21 @@ export default class SwapmeetSavedSearches extends Component {
       category: Category.findById(search.category_id),
       summary: describeSearch(search, this.siteSettings.swapmeet_currency),
     }));
+  }
+
+  @action
+  async toggleDigest(event) {
+    const enabled = event.target.checked;
+    try {
+      const result = await ajax("/swapmeet/saved_searches/digest", {
+        type: "PUT",
+        data: { enabled },
+      });
+      this.digestOverride = result.digest_enabled;
+    } catch (e) {
+      event.target.checked = !enabled;
+      popupAjaxError(e);
+    }
   }
 
   @action
@@ -39,6 +60,16 @@ export default class SwapmeetSavedSearches extends Component {
       <p class="swapmeet-saved-searches__about">
         {{i18n "swapmeet.saved_searches.about"}}
       </p>
+      {{#if this.siteSettings.swapmeet_saved_search_digest}}
+        <label class="swapmeet-saved-searches__digest">
+          <input
+            checked={{this.digestEnabled}}
+            type="checkbox"
+            {{on "change" this.toggleDigest}}
+          />
+          {{i18n "swapmeet.saved_searches.digest"}}
+        </label>
+      {{/if}}
       {{#if this.rows.length}}
         <ul>
           {{#each this.rows as |row|}}
