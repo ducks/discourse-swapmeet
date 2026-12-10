@@ -30,3 +30,6 @@ plugins:
     default: 20
     min: 1
     max: 200
+  swapmeet_saved_search_digest:
+    default: true
+    client: true

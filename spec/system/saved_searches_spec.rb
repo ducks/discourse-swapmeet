@@ -38,6 +38,18 @@ RSpec.describe "Swapmeet saved searches" do
     expect(SwapmeetSavedSearch.count).to eq(0)
   end
 
+  it "toggles the digest email from the saved searches tab" do
+    visit("/u/#{user.username}/activity/saved-searches")
+    checkbox = find(".swapmeet-saved-searches__digest input")
+    expect(checkbox).to be_checked
+
+    checkbox.click
+    try_until_success { expect(SwapmeetDigestPreference.enabled_for?(user)).to eq(false) }
+
+    page.refresh
+    expect(find(".swapmeet-saved-searches__digest input")).not_to be_checked
+  end
+
   it "keeps the tab off other users' profiles" do
     visit("/u/#{seller.username}/activity")
     expect(page).to have_css(".user-nav__activity-swapmeet-listings")

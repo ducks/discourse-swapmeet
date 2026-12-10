@@ -62,6 +62,12 @@ privately; listings expire and can be renewed.
   range) and sends each user one core `custom` notification. Users who muted
   or ignored the seller, or can't see the topic, are skipped. Searches are
   listed and deleted on a private "Saved searches" activity tab.
+- **Digest email.** A daily job emails each user the matches they haven't
+  read on the site since their last digest (within the last day), for
+  listings still active, built on core's email templating. It honours the
+  user's email level, has a one-click unsubscribe link (its own unsubscribe
+  type, so it can be turned off alone), and can be toggled on the Saved
+  searches tab. `swapmeet_saved_search_digest` turns it off site-wide.
 - **Serialization.** Topic view and topic list items carry a
   `swapmeet_listing` object with `can_mark_sold`, `can_renew` and
   `renewable_at` for the viewer; the list preloads it in one query. The topic
@@ -69,7 +75,8 @@ privately; listings expire and can be renewed.
 - **Endpoints.** `POST /swapmeet/listings/:topic_id/sold` and `.../renew`
   return the updated listing, or 422 with the reason a transition is refused.
   `GET`/`POST /swapmeet/saved_searches` and `DELETE /swapmeet/saved_searches/:id`
-  manage the current user's saved searches.
+  manage the current user's saved searches; `PUT /swapmeet/saved_searches/digest`
+  toggles their digest email.
 
 ## Settings
 
@@ -82,6 +89,7 @@ privately; listings expire and can be renewed.
 | `swapmeet_renew_after_days` | 3 | days before an active listing can be renewed again |
 | `swapmeet_max_active_listings` | 0 | active listings per user; 0 = unlimited |
 | `swapmeet_max_saved_searches` | 20 | saved searches per user |
+| `swapmeet_saved_search_digest` | true | daily email of unseen saved search matches |
 
 ## Development
 

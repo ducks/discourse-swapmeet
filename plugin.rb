@@ -92,6 +92,16 @@ after_initialize do
   require_relative "app/controllers/discourse_swapmeet/listings_controller"
   require_relative "app/controllers/discourse_swapmeet/saved_searches_controller"
   require_relative "app/jobs/regular/swapmeet_notify_saved_searches"
+  require_relative "app/models/swapmeet_digest_preference"
+  require_relative "app/mailers/swapmeet_mailer"
+  require_relative "lib/discourse_swapmeet/saved_search_digest"
+  require_relative "lib/email_controller_helper/swapmeet_digest_unsubscriber"
+  require_relative "app/jobs/scheduled/swapmeet_saved_search_digest"
+
+  register_email_unsubscriber(
+    DiscourseSwapmeet::SavedSearchDigest::UNSUBSCRIBE_TYPE,
+    EmailControllerHelper::SwapmeetDigestUnsubscriber,
+  )
   require_relative "app/jobs/scheduled/swapmeet_expire_listings"
 
   reloadable_patch { Topic.has_one :swapmeet_listing }

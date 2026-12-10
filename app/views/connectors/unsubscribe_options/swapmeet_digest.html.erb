@@ -1,0 +1,8 @@
+<% if @swapmeet_digest_unsubscribe %>
+  <p>
+    <label>
+      <%= check_box_tag 'swapmeet_digest_off', 1, true %>
+      <%= t 'swapmeet.unsubscribe.digest' %>
+    </label>
+  </p>
+<% end %>

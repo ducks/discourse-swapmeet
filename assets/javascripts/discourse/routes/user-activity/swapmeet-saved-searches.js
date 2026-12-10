@@ -16,7 +16,7 @@ export default class UserActivitySwapmeetSavedSearches extends DiscourseRoute {
 
   async model() {
     const result = await ajax("/swapmeet/saved_searches.json");
-    return result.saved_searches;
+    return result;
   }
 
   titleToken() {

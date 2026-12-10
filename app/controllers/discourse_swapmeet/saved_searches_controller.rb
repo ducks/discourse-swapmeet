@@ -8,7 +8,10 @@ module DiscourseSwapmeet
     def index
       searches =
         SwapmeetSavedSearch.where(user: current_user).includes(:category).order(:created_at)
-      render_serialized(searches, SwapmeetSavedSearchSerializer, root: "saved_searches")
+      render json: {
+               saved_searches: serialize_data(searches, SwapmeetSavedSearchSerializer),
+               digest_enabled: SwapmeetDigestPreference.enabled_for?(current_user),
+             }
     end
 
     def create
@@ -45,6 +48,12 @@ module DiscourseSwapmeet
       else
         render_json_error(search)
       end
+    end
+
+    def digest
+      enabled = params.require(:enabled).to_s == "true"
+      SwapmeetDigestPreference.set_enabled!(current_user, enabled)
+      render json: { digest_enabled: enabled }
     end
 
     def destroy

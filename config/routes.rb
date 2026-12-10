@@ -6,6 +6,7 @@ DiscourseSwapmeet::Engine.routes.draw do
 
   get "/saved_searches" => "saved_searches#index"
   post "/saved_searches" => "saved_searches#create"
+  put "/saved_searches/digest" => "saved_searches#digest"
   delete "/saved_searches/:id" => "saved_searches#destroy", :constraints => { id: /\d+/ }
 end
 
