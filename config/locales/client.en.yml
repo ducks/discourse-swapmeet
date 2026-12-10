@@ -9,6 +9,18 @@ en:
       reply_to_seller: "Reply to seller"
       reply_title: "Re: %{title}"
       reply_body: "About your listing: %{url}"
+      saved_search_match_title: "New listing matching your saved search"
+      saved_searches:
+        title: "Saved searches"
+        save: "Save search"
+        saved: "Search saved. You'll be notified about new matching listings."
+        about: "You get a notification when a new listing matches one of these searches."
+        empty: "No saved searches yet. Filter a listing category and press \"Save search\"."
+        delete: "Delete saved search"
+        any_price: "Any price"
+        price_range: "%{min} - %{max}"
+        price_min: "%{min} and up"
+        price_max: "Up to %{max}"
       user_listings:
         title: "Listings"
         empty_self: "You have no listings yet."

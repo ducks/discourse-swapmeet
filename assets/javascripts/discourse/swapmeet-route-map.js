@@ -7,6 +7,7 @@ export default {
       { path: "activity", resetNamespace: true },
       function () {
         this.route("swapmeetListings", { path: "listings" });
+        this.route("swapmeetSavedSearches", { path: "saved-searches" });
       }
     );
   },

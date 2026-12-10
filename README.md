@@ -54,12 +54,22 @@ privately; listings expire and can be renewed.
   `swapmeet_listings_only=true`. The seller (or a moderator) gets mark sold,
   renew and relist inline. Core's profile visibility rules apply, including
   `hide_new_user_profiles`.
+- **Saved searches.** "Save search" in the filter bar stores the applied
+  price range and area for that category (`swapmeet_saved_searches`, capped
+  by `swapmeet_max_saved_searches`). When a listing is created, a job finds
+  matching searches with the filter bar's rules (a parent category's search
+  covers its sections; unpriced listings only match searches without a price
+  range) and sends each user one core `custom` notification. Users who muted
+  or ignored the seller, or can't see the topic, are skipped. Searches are
+  listed and deleted on a private "Saved searches" activity tab.
 - **Serialization.** Topic view and topic list items carry a
   `swapmeet_listing` object with `can_mark_sold`, `can_renew` and
   `renewable_at` for the viewer; the list preloads it in one query. The topic
   view also adds `can_contact_seller`.
 - **Endpoints.** `POST /swapmeet/listings/:topic_id/sold` and `.../renew`
   return the updated listing, or 422 with the reason a transition is refused.
+  `GET`/`POST /swapmeet/saved_searches` and `DELETE /swapmeet/saved_searches/:id`
+  manage the current user's saved searches.
 
 ## Settings
 
@@ -71,6 +81,7 @@ privately; listings expire and can be renewed.
 | `swapmeet_listing_days` | 30 | days until a listing expires |
 | `swapmeet_renew_after_days` | 3 | days before an active listing can be renewed again |
 | `swapmeet_max_active_listings` | 0 | active listings per user; 0 = unlimited |
+| `swapmeet_max_saved_searches` | 20 | saved searches per user |
 
 ## Development
 

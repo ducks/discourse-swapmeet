@@ -36,6 +36,22 @@ RSpec.describe "Swapmeet listing authoring" do
       )
     end
 
+    it "notifies matching saved searches once the listing exists" do
+      buyer = Fabricate(:user)
+      SwapmeetSavedSearch.create!(user: buyer, category: swapmeet, max_price_cents: 30_000)
+
+      Jobs.run_immediately!
+      post = create_topic(category: for_sale, swapmeet_price: "250")
+
+      expect(
+        Notification.where(
+          user: buyer,
+          topic_id: post.topic_id,
+          notification_type: Notification.types[:custom],
+        ),
+      ).to exist
+    end
+
     it "creates a listing without a price" do
       post = create_topic(category: swapmeet)
       expect(SwapmeetListing.find_by(topic_id: post.topic_id).price_cents).to be_nil
