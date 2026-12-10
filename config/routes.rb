@@ -3,6 +3,10 @@
 DiscourseSwapmeet::Engine.routes.draw do
   post "/listings/:topic_id/sold" => "listings#sold", :constraints => { topic_id: /\d+/ }
   post "/listings/:topic_id/renew" => "listings#renew", :constraints => { topic_id: /\d+/ }
+
+  get "/saved_searches" => "saved_searches#index"
+  post "/saved_searches" => "saved_searches#create"
+  delete "/saved_searches/:id" => "saved_searches#destroy", :constraints => { id: /\d+/ }
 end
 
 Discourse::Application.routes.draw { mount ::DiscourseSwapmeet::Engine, at: "/swapmeet" }

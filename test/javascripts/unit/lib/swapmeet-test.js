@@ -1,6 +1,7 @@
 import { setupTest } from "ember-qunit";
 import { module, test } from "qunit";
 import {
+  describeSearch,
   formatPrice,
   isListingCategory,
   listingAreas,
@@ -42,5 +43,19 @@ module("Unit | swapmeet | lib", function (hooks) {
       ["Downtown", "Eastside"]
     );
     assert.deepEqual(listingAreas({ swapmeet_areas: "" }), []);
+  });
+
+  test("describeSearch summarizes price and area", function (assert) {
+    const describe = (search) => describeSearch(search, "USD", "en");
+    assert.strictEqual(
+      describe({ min_price_cents: 1000, max_price_cents: 5000 }),
+      "$10 - $50"
+    );
+    assert.strictEqual(describe({ min_price_cents: 1000 }), "$10 and up");
+    assert.strictEqual(
+      describe({ max_price_cents: 5050, area: "Eastside" }),
+      "Up to $50.50 · Eastside"
+    );
+    assert.strictEqual(describe({}), "Any price");
   });
 });

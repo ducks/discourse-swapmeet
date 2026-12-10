@@ -64,3 +64,20 @@ export function formatPrice(priceCents, currency, locale = I18n.currentLocale())
 export function formatExpiry(expiresAt) {
   return expiresAt ? moment(expiresAt).format("ll") : null;
 }
+
+// One line for a saved search: "$100 - $500 · Eastside", "Any price".
+export function describeSearch(search, currency, locale) {
+  const min = formatPrice(search.min_price_cents, currency, locale);
+  const max = formatPrice(search.max_price_cents, currency, locale);
+  let price;
+  if (min && max) {
+    price = i18n("swapmeet.saved_searches.price_range", { min, max });
+  } else if (min) {
+    price = i18n("swapmeet.saved_searches.price_min", { min });
+  } else if (max) {
+    price = i18n("swapmeet.saved_searches.price_max", { max });
+  } else {
+    price = i18n("swapmeet.saved_searches.any_price");
+  }
+  return search.area ? `${price} · ${search.area}` : price;
+}

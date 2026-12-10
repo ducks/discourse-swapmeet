@@ -4,6 +4,8 @@ import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
+import { ajax } from "discourse/lib/ajax";
+import { popupAjaxError } from "discourse/lib/ajax-error";
 import DButton from "discourse/ui-kit/d-button";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import { i18n } from "discourse-i18n";
@@ -17,16 +19,19 @@ const STATUSES = ["active", "sold", "expired", "all"];
 const SORTS = ["latest", "price_asc", "price_desc"];
 
 export default class SwapmeetFilters extends Component {
+  @service currentUser;
   @service router;
   @service site;
   @service siteSettings;
   @service swapmeetView;
+  @service toasts;
 
   @tracked minPrice = this.queryParams.swapmeet_min_price || "";
   @tracked maxPrice = this.queryParams.swapmeet_max_price || "";
   @tracked area = this.queryParams.swapmeet_area || "";
   @tracked status = this.queryParams.swapmeet_status || "active";
   @tracked sort = this.currentSort;
+  @tracked savingSearch = false;
 
   get queryParams() {
     return this.router.currentRoute?.queryParams || {};
@@ -93,6 +98,33 @@ export default class SwapmeetFilters extends Component {
         ascending: this.sort === "price_asc" ? "true" : null,
       },
     });
+  }
+
+  // Saves what the list currently shows (the applied URL params), not
+  // unsubmitted edits in the form.
+  @action
+  async saveSearch() {
+    const qp = this.queryParams;
+    this.savingSearch = true;
+    try {
+      await ajax("/swapmeet/saved_searches", {
+        type: "POST",
+        data: {
+          category_id: this.args.outletArgs.category.id,
+          swapmeet_min_price: qp.swapmeet_min_price,
+          swapmeet_max_price: qp.swapmeet_max_price,
+          swapmeet_area: qp.swapmeet_area,
+        },
+      });
+      this.toasts.success({
+        duration: "short",
+        data: { message: i18n("swapmeet.saved_searches.saved") },
+      });
+    } catch (e) {
+      popupAjaxError(e);
+    } finally {
+      this.savingSearch = false;
+    }
   }
 
   @action
@@ -192,6 +224,15 @@ export default class SwapmeetFilters extends Component {
           @action={{this.reset}}
           @label="swapmeet.filters.reset"
         />
+        {{#if this.currentUser}}
+          <DButton
+            class="btn-flat swapmeet-save-search"
+            @action={{this.saveSearch}}
+            @disabled={{this.savingSearch}}
+            @icon="bell"
+            @label="swapmeet.saved_searches.save"
+          />
+        {{/if}}
         <span class="swapmeet-view-toggle">
           <DButton
             class={{dConcatClass

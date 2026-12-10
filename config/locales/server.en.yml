@@ -7,6 +7,7 @@ en:
     swapmeet_listing_days: "Days a listing stays active before it expires."
     swapmeet_renew_after_days: "Days after posting or renewing before an active listing can be renewed again. Expired and sold listings can always be relisted."
     swapmeet_max_active_listings: "Maximum active listings per user. 0 means unlimited. Staff are exempt."
+    swapmeet_max_saved_searches: "Maximum saved searches per user."
   swapmeet:
     errors:
       invalid_price: "Price must be a plain amount like 40 or 40.50."
@@ -19,3 +20,7 @@ en:
       too_many_listings:
         one: "You can have at most %{count} active listing."
         other: "You can have at most %{count} active listings."
+      too_many_saved_searches:
+        one: "You can have at most %{count} saved search."
+        other: "You can have at most %{count} saved searches."
+      price_range_order: "Minimum price can't be more than the maximum."

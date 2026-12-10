@@ -26,6 +26,13 @@ module ::DiscourseSwapmeet
     parent_id.present? && configured.include?(parent_id)
   end
 
+  # Amount in the form the composer and filters accept back: "40" or "40.50".
+  def self.format_price(price_cents)
+    return nil if price_cents.nil?
+    dollars, cents = price_cents.divmod(100)
+    cents.zero? ? dollars.to_s : format("%d.%02d", dollars, cents)
+  end
+
   def self.areas
     SiteSetting.swapmeet_areas.split("|").map(&:strip).reject(&:empty?)
   end
@@ -79,7 +86,12 @@ after_initialize do
   require_relative "lib/discourse_swapmeet/listing_lifecycle"
   require_relative "lib/discourse_swapmeet/listing_limit"
   require_relative "lib/discourse_swapmeet/listing_filter"
+  require_relative "lib/discourse_swapmeet/saved_search_notifier"
+  require_relative "app/models/swapmeet_saved_search"
+  require_relative "app/serializers/swapmeet_saved_search_serializer"
   require_relative "app/controllers/discourse_swapmeet/listings_controller"
+  require_relative "app/controllers/discourse_swapmeet/saved_searches_controller"
+  require_relative "app/jobs/regular/swapmeet_notify_saved_searches"
   require_relative "app/jobs/scheduled/swapmeet_expire_listings"
 
   reloadable_patch { Topic.has_one :swapmeet_listing }
@@ -110,6 +122,7 @@ after_initialize do
       topic,
       DiscourseSwapmeet::ListingParams.new(opts, creating: true),
     )
+    Jobs.enqueue(:swapmeet_notify_saved_searches, topic_id: topic.id)
   end
 
   # Edits go through PostRevisor so changes land in the post's revision
