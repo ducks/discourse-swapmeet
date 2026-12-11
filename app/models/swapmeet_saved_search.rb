@@ -50,3 +50,27 @@ class SwapmeetSavedSearch < ActiveRecord::Base
     errors.add(:base, I18n.t("swapmeet.errors.price_range_order"))
   end
 end
+
+# == Schema Information
+#
+# Table name: swapmeet_saved_searches
+#
+#  id              :bigint           not null, primary key
+#  area            :string(100)
+#  max_price_cents :bigint
+#  min_price_cents :bigint
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  category_id     :bigint           not null
+#  user_id         :bigint           not null
+#
+# Indexes
+#
+#  index_swapmeet_saved_searches_on_category_id  (category_id)
+#  index_swapmeet_saved_searches_on_user_id      (user_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (category_id => categories.id) ON DELETE => cascade
+#  fk_rails_...  (user_id => users.id) ON DELETE => cascade
+#
