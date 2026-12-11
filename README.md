@@ -112,4 +112,17 @@ this checkout bind-mounted:
     make lint      # core's rubocop/stree/eslint/prettier on plugin files
     make install-hooks
 
+For a dev site with something to look at, seed about thirty listings across
+For sale, Housing, Jobs, Services and Free stuff, with a mix of prices,
+areas, ages and statuses:
+
+    dv run --name swapmeet -- bash -lc 'cd /var/www/discourse && LOAD_PLUGINS=1 bin/rake swapmeet:seed'
+
+It posts through the normal composer path as a handful of TL2 sellers. If
+`swapmeet_categories` is empty it creates a "Classifieds" parent and points
+the setting at it; otherwise the sections go under the first configured
+category. Empty `swapmeet_areas` gets a default set. Running it again skips
+listings that already exist. It refuses to run in production without
+`FORCE=1`.
+
 Releases are date-versioned: `make release VERSION=YYYYMMDD`.

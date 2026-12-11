@@ -1,0 +1,52 @@
+# frozen_string_literal: true
+
+require_relative "../../lib/discourse_swapmeet/dev_seed"
+
+RSpec.describe DiscourseSwapmeet::DevSeed do
+  let(:total) { described_class::SECTIONS.values.sum(&:size) }
+
+  it "creates listings in every section through the normal post path" do
+    seed = described_class.new.run!
+
+    expect(seed.created).to eq(total)
+    parent = Category.find(SiteSetting.swapmeet_categories_map.first)
+    expect(parent.name).to eq(described_class::PARENT_NAME)
+    expect(DiscourseSwapmeet.areas).to eq(described_class::DEFAULT_AREAS)
+
+    sections = Category.where(parent_category_id: parent.id).pluck(:name)
+    expect(sections).to match_array(described_class::SECTIONS.keys)
+
+    expect(SwapmeetListing.count).to eq(total)
+    expect(SwapmeetListing.distinct.pluck(:status)).to match_array(%w[active sold expired])
+    expect(SwapmeetListing.where(price_cents: 0)).to exist
+    expect(SwapmeetListing.where(price_cents: nil)).to exist
+    expect(SwapmeetListing.where(area: nil)).not_to exist
+
+    expired = SwapmeetListing.where(status: "expired").includes(:topic)
+    expect(expired.map { |listing| listing.topic.closed }).to all(eq(true))
+    expect(SwapmeetListing.active.where("expires_at <= ?", Time.zone.now)).not_to exist
+  end
+
+  it "skips listings that already exist when run again" do
+    described_class.new.run!
+    seed = described_class.new.run!
+
+    expect(seed.created).to eq(0)
+    expect(seed.skipped).to eq(total)
+    expect(SwapmeetListing.count).to eq(total)
+  end
+
+  it "puts sections under an already configured listing category" do
+    existing = Fabricate(:category, name: "Swapmeet")
+    SiteSetting.swapmeet_categories = existing.id.to_s
+    SiteSetting.swapmeet_areas = "North|South"
+
+    described_class.new.run!
+
+    expect(SiteSetting.swapmeet_categories_map).to eq([existing.id])
+    expect(Category.where(parent_category_id: existing.id).count).to eq(
+      described_class::SECTIONS.size,
+    )
+    expect(SwapmeetListing.distinct.pluck(:area)).to match_array(%w[North South])
+  end
+end
