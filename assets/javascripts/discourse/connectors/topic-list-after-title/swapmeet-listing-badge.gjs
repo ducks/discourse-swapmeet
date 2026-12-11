@@ -5,7 +5,7 @@ import { i18n } from "discourse-i18n";
 import SwapmeetListingActions from "../../components/swapmeet-listing-actions.gjs";
 import SwapmeetPrice from "../../components/swapmeet-price.gjs";
 import SwapmeetStatus from "../../components/swapmeet-status.gjs";
-import { formatExpiry } from "../../lib/swapmeet.js";
+import { formatDate } from "../../lib/swapmeet.js";
 
 export default class SwapmeetListingBadge extends Component {
   @service router;
@@ -32,7 +32,7 @@ export default class SwapmeetListingBadge extends Component {
             <span class="swapmeet-expires">
               {{i18n
                 "swapmeet.expires_on"
-                date=(formatExpiry this.listing.expires_at)
+                date=(formatDate this.listing.expires_at)
               }}
             </span>
           {{/if}}

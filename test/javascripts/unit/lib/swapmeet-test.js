@@ -2,6 +2,7 @@ import { setupTest } from "ember-qunit";
 import { module, test } from "qunit";
 import {
   describeSearch,
+  formatPosted,
   formatPrice,
   isListingCategory,
   listingAreas,
@@ -57,5 +58,11 @@ module("Unit | swapmeet | lib", function (hooks) {
       "Up to $50.50 · Eastside"
     );
     assert.strictEqual(describe({}), "Any price");
+  });
+
+  test("formatPosted drops the year for this year only", function (assert) {
+    const thisYear = new Date().getFullYear();
+    assert.strictEqual(formatPosted(`${thisYear}-03-04T12:00:00Z`), "Mar 4");
+    assert.strictEqual(formatPosted("2019-03-04T12:00:00Z"), "Mar 4, 2019");
   });
 });

@@ -5,6 +5,13 @@ Local classifieds on Discourse. Configured categories become listing sections
 an area, and a lifecycle (active, sold, expired). Buyers reply to the seller
 privately; listings expire and can be renewed.
 
+![Section index](docs/screenshots/01-index.png)
+
+![A section as dated one-line rows](docs/screenshots/02-section-list.png)
+
+More in [docs/screenshots](docs/screenshots), regenerated with
+`make screenshots`.
+
 ## How it works
 
 - **Sections are categories.** Topics in any category listed in
@@ -24,6 +31,16 @@ privately; listings expire and can be renewed.
   categories (a select when areas are configured). Topic lists show price,
   area, and a sold/expired badge after the title; the topic page shows a
   listing header with the expiry date.
+- **Front page.** `/swapmeet` (linked as "Classifieds" in the sidebar)
+  shows each configured category as a grid of its sections, with the
+  active listing count, the five newest listings and their prices, a
+  search box scoped to the category, and "Post a listing". A configured
+  category with no subcategories is shown as a single section.
+- **Rows.** In listing categories the topic list drops the posters,
+  replies, views and activity columns and adds the posting date (the
+  renewal date once renewed), so each listing is one line: date, title,
+  price, area. Core's list stays underneath, so bulk select, unread state
+  and paging still work.
 - **Lifecycle.** The seller (or a moderator) can mark a listing sold, which
   closes the topic. Renew extends `expires_at` and bumps the topic; an active
   listing can be renewed once `swapmeet_renew_after_days` have passed, while
@@ -83,6 +100,7 @@ privately; listings expire and can be renewed.
   view also adds `can_contact_seller`.
 - **Endpoints.** `POST /swapmeet/listings/:topic_id/sold` and `.../renew`
   return the updated listing, or 422 with the reason a transition is refused.
+  `GET /swapmeet/sections.json` returns the front page data.
   `GET`/`POST /swapmeet/saved_searches` and `DELETE /swapmeet/saved_searches/:id`
   manage the current user's saved searches; `PUT /swapmeet/saved_searches/digest`
   toggles their digest email.
@@ -110,6 +128,7 @@ this checkout bind-mounted:
     make test      # rspec incl. system specs: bin/check [spec paths...]
     make qunit
     make lint      # core's rubocop/stree/eslint/prettier on plugin files
+    make screenshots  # seed data rendered into docs/screenshots
     make install-hooks
 
 For a dev site with something to look at, seed about thirty listings across

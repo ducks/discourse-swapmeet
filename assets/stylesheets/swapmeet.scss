@@ -6,7 +6,8 @@
   vertical-align: middle;
   align-items: center;
 
-  .swapmeet-expires {
+  .swapmeet-expires,
+  .swapmeet-posted-on {
     color: var(--primary-medium);
   }
 
@@ -37,7 +38,8 @@
     font-size: var(--font-up-2);
   }
 
-  .swapmeet-expires {
+  .swapmeet-expires,
+  .swapmeet-posted-on {
     color: var(--primary-medium);
     font-size: var(--font-down-1);
   }
@@ -253,4 +255,120 @@
   align-items: center;
   gap: 0.5em;
   margin-bottom: 1em;
+}
+
+// Classifieds rows: one dense line per listing, date first.
+.topic-list-item.swapmeet-row {
+  .main-link {
+    padding-block: 0.35em;
+  }
+
+  .link-top-line {
+    font-size: var(--font-0);
+  }
+
+  .link-bottom-line {
+    display: none;
+  }
+}
+
+.topic-list .swapmeet-posted {
+  width: 4.5em;
+  padding-right: 0.5em;
+  white-space: nowrap;
+  color: var(--primary-medium);
+  font-size: var(--font-down-1);
+  vertical-align: middle;
+}
+
+.swapmeet-index__group + .swapmeet-index__group {
+  margin-top: 2em;
+}
+
+.swapmeet-index__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1em;
+  margin-bottom: 1em;
+
+  .swapmeet-index__title {
+    margin: 0;
+    font-size: var(--font-up-3);
+
+    a {
+      color: var(--primary);
+    }
+  }
+
+  .swapmeet-index__search {
+    flex: 1 1 16em;
+    max-width: 28em;
+
+    input {
+      width: 100%;
+      margin: 0;
+    }
+  }
+
+  .swapmeet-index__post {
+    margin-left: auto;
+  }
+}
+
+.swapmeet-index__sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18em, 1fr));
+  gap: 1.5em 2em;
+}
+
+.swapmeet-section {
+  .swapmeet-section__name {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+    margin: 0 0 0.5em;
+    padding-bottom: 0.25em;
+    border-bottom: 1px solid var(--primary-low);
+    font-size: var(--font-up-1);
+  }
+
+  .swapmeet-section__count {
+    color: var(--primary-medium);
+    font-size: var(--font-down-1);
+    font-weight: normal;
+  }
+
+  .swapmeet-section__latest {
+    margin: 0 0 0.5em;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5em;
+      padding: 0.15em 0;
+    }
+
+    a {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .swapmeet-price {
+      margin-left: auto;
+      font-size: var(--font-down-1);
+    }
+  }
+
+  .swapmeet-section__all {
+    font-size: var(--font-down-1);
+  }
+
+  .swapmeet-section__empty {
+    color: var(--primary-medium);
+    margin: 0;
+  }
 }

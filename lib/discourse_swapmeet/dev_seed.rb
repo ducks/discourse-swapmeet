@@ -309,6 +309,9 @@ module DiscourseSwapmeet
           swapmeet_price: price,
           swapmeet_area: area,
         )
+      # The sellers stand in for established users, so drop the "first time
+      # posting" banner core adds to their first post.
+      PostCustomField.where(post_id: post.id, name: Post::NOTICE).delete_all
       topic = post.topic
       listing = SwapmeetListing.find_by!(topic_id: topic.id)
       listing.update_columns(

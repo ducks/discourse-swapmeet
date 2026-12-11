@@ -93,6 +93,8 @@ after_initialize do
   require_relative "app/serializers/swapmeet_saved_search_serializer"
   require_relative "app/controllers/discourse_swapmeet/listings_controller"
   require_relative "app/controllers/discourse_swapmeet/saved_searches_controller"
+  require_relative "lib/discourse_swapmeet/section_index"
+  require_relative "app/controllers/discourse_swapmeet/sections_controller"
   require_relative "app/jobs/regular/swapmeet_notify_saved_searches"
   require_relative "app/models/swapmeet_digest_preference"
   require_relative "app/mailers/swapmeet_mailer"

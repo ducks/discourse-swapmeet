@@ -61,8 +61,8 @@ export function formatPrice(priceCents, currency, locale = I18n.currentLocale())
   }).format(priceCents / 100);
 }
 
-export function formatExpiry(expiresAt) {
-  return expiresAt ? moment(expiresAt).format("ll") : null;
+export function formatDate(date) {
+  return date ? moment(date).format("ll") : null;
 }
 
 // One line for a saved search: "$100 - $500 · Eastside", "Any price".
@@ -80,4 +80,12 @@ export function describeSearch(search, currency, locale) {
     price = i18n("swapmeet.saved_searches.any_price");
   }
   return search.area ? `${price} · ${search.area}` : price;
+}
+
+// "Dec 10" in list rows; the year only once it isn't this year.
+export function formatPosted(postedAt) {
+  const posted = moment(postedAt);
+  return posted.format(
+    posted.year() === moment().year() ? "MMM D" : "MMM D, YYYY"
+  );
 }
