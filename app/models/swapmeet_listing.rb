@@ -25,3 +25,29 @@ class SwapmeetListing < ActiveRecord::Base
     price_cents == 0
   end
 end
+
+# == Schema Information
+#
+# Table name: swapmeet_listings
+#
+#  id          :bigint           not null, primary key
+#  area        :string(100)
+#  closed_at   :datetime
+#  currency    :string(3)        not null
+#  expires_at  :datetime         not null
+#  price_cents :bigint
+#  renewed_at  :datetime
+#  status      :string(20)       default("active"), not null
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  topic_id    :bigint           not null
+#
+# Indexes
+#
+#  index_swapmeet_listings_on_status_and_expires_at  (status,expires_at)
+#  index_swapmeet_listings_on_topic_id               (topic_id) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (topic_id => topics.id) ON DELETE => cascade
+#
