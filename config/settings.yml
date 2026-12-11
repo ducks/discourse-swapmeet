@@ -33,3 +33,7 @@ plugins:
   swapmeet_saved_search_digest:
     default: true
     client: true
+  swapmeet_flags_to_hide:
+    default: 3
+    min: 0
+    max: 50

@@ -71,7 +71,7 @@ module ::DiscourseSwapmeet
     seller = topic.user
     return false if !guardian.authenticated? || seller.nil?
     return false if guardian.user.id == seller.id
-    return false if listing.status != "active" || topic.closed?
+    return false if listing.status != "active" || topic.closed? || !topic.visible?
     guardian.can_send_private_message?(seller)
   end
 end
@@ -79,6 +79,8 @@ end
 require_relative "lib/discourse_swapmeet/engine"
 
 after_initialize do
+  register_seedfu_fixtures(File.expand_path("db/fixtures", __dir__))
+
   require_relative "app/models/swapmeet_listing"
   require_relative "app/serializers/swapmeet_listing_serializer"
   require_relative "lib/discourse_swapmeet/listing_params"
@@ -97,6 +99,9 @@ after_initialize do
   require_relative "lib/discourse_swapmeet/saved_search_digest"
   require_relative "lib/email_controller_helper/swapmeet_digest_unsubscriber"
   require_relative "app/jobs/scheduled/swapmeet_saved_search_digest"
+  require_relative "lib/discourse_swapmeet/prohibited_flag"
+  require_relative "lib/discourse_swapmeet/flag_threshold"
+  require_relative "app/jobs/regular/swapmeet_check_listing_flags"
 
   register_email_unsubscriber(
     DiscourseSwapmeet::SavedSearchDigest::UNSUBSCRIBE_TYPE,
@@ -172,6 +177,17 @@ after_initialize do
   register_modifier(:topic_query_apply_ordering_result) do |result, order, direction, _opts, _tq|
     DiscourseSwapmeet::ListingFilter.order(result, order, direction)
   end
+
+  on(:flag_created) do |post_action, _creator|
+    next if !SiteSetting.swapmeet_enabled
+    next if SiteSetting.swapmeet_flags_to_hide.zero?
+
+    # PostActionCreator fires this before its own auto-hide on the same post;
+    # the delay keeps the two from racing.
+    Jobs.enqueue_in(5.seconds, :swapmeet_check_listing_flags, post_id: post_action.post_id)
+  end
+
+  add_to_serializer(:site, :swapmeet_prohibited_flag_id) { DiscourseSwapmeet::ProhibitedFlag.id }
 
   register_topic_preloader_associations(:swapmeet_listing) { SiteSetting.swapmeet_enabled }
 

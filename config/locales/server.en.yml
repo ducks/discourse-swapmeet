@@ -9,6 +9,7 @@ en:
     swapmeet_max_active_listings: "Maximum active listings per user. 0 means unlimited. Staff are exempt."
     swapmeet_max_saved_searches: "Maximum saved searches per user."
     swapmeet_saved_search_digest: "Email users a daily digest of new listings matching their saved searches that they haven't seen on the site."
+    swapmeet_flags_to_hide: "Hide a listing once this many different users have flagged it, even if core's flag score hasn't reached its hide threshold. Hiding unlists the listing and messages the seller. 0 leaves hiding to core."
   swapmeet:
     free: "Free"
     unsubscribe:

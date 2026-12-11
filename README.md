@@ -68,6 +68,15 @@ privately; listings expire and can be renewed.
   user's email level, has a one-click unsubscribe link (its own unsubscribe
   type, so it can be turned off alone), and can be toggled on the Saved
   searches tab. `swapmeet_saved_search_digest` turns it off site-wide.
+- **Moderation.** A "Prohibited item" custom flag is created once on
+  migrate (admins can rename, disable or delete it under Admin > Flags; a
+  deleted one is not recreated). The flag modal only offers it on listing
+  topics. It counts toward core's auto-hide like spam. On top of core's
+  score-based hiding, a listing is hidden once `swapmeet_flags_to_hide`
+  different users have pending flags on it: core unlists the topic and
+  messages the seller, and a moderator disagreeing restores it. Hidden
+  listings stop offering "Reply to seller". Staff listings are left to
+  moderators.
 - **Serialization.** Topic view and topic list items carry a
   `swapmeet_listing` object with `can_mark_sold`, `can_renew` and
   `renewable_at` for the viewer; the list preloads it in one query. The topic
@@ -90,6 +99,7 @@ privately; listings expire and can be renewed.
 | `swapmeet_max_active_listings` | 0 | active listings per user; 0 = unlimited |
 | `swapmeet_max_saved_searches` | 20 | saved searches per user |
 | `swapmeet_saved_search_digest` | true | daily email of unseen saved search matches |
+| `swapmeet_flags_to_hide` | 3 | distinct flaggers that hide a listing; 0 = core only |
 
 ## Development
 
