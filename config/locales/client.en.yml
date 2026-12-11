@@ -2,7 +2,17 @@ en:
   js:
     swapmeet:
       free: "Free"
+      index:
+        title: "Classifieds"
+        sidebar_title: "Browse all listing sections"
+        search: "Search listings"
+        post: "Post a listing"
+        empty: "Nothing listed yet."
+        see_all:
+          one: "See %{count} listing"
+          other: "See all %{count}"
       expires_on: "Expires %{date}"
+      posted_on: "Posted %{date}"
       mark_sold: "Mark sold"
       renew: "Renew"
       relist: "Relist"

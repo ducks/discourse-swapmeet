@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 DiscourseSwapmeet::Engine.routes.draw do
+  get "/" => "sections#show"
+  get "/sections" => "sections#index"
+
   post "/listings/:topic_id/sold" => "listings#sold", :constraints => { topic_id: /\d+/ }
   post "/listings/:topic_id/renew" => "listings#renew", :constraints => { topic_id: /\d+/ }
 

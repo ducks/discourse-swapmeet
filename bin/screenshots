@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Renders the main pages on seed data into docs/screenshots (written through
+# the bind mount, so they land in this checkout).
+set -euo pipefail
+
+agent=${DV_AGENT:-swapmeet}
+dv run --name "$agent" -- bash -lc "
+  set -euo pipefail
+  cd /var/www/discourse
+  export RAILS_ENV=test LOAD_PLUGINS=1 SWAPMEET_SCREENSHOTS=1
+  bin/rake db:migrate >/dev/null
+  rm -rf tmp/stylesheet-cache
+  bin/rspec plugins/discourse-swapmeet/spec/system/screenshots_spec.rb
+"

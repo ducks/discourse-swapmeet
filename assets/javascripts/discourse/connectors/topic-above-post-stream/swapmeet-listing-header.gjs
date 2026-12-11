@@ -8,7 +8,7 @@ import { i18n } from "discourse-i18n";
 import SwapmeetListingActions from "../../components/swapmeet-listing-actions.gjs";
 import SwapmeetPrice from "../../components/swapmeet-price.gjs";
 import SwapmeetStatus from "../../components/swapmeet-status.gjs";
-import { formatExpiry } from "../../lib/swapmeet.js";
+import { formatDate } from "../../lib/swapmeet.js";
 
 export default class SwapmeetListingHeader extends Component {
   @service composer;
@@ -52,11 +52,19 @@ export default class SwapmeetListingHeader extends Component {
           <span class="swapmeet-area">{{this.listing.area}}</span>
         {{/if}}
         <SwapmeetStatus @listing={{this.listing}} />
+        {{#if this.listing.posted_at}}
+          <span class="swapmeet-posted-on">
+            {{i18n
+              "swapmeet.posted_on"
+              date=(formatDate this.listing.posted_at)
+            }}
+          </span>
+        {{/if}}
         {{#if (eq this.listing.status "active")}}
           <span class="swapmeet-expires">
             {{i18n
               "swapmeet.expires_on"
-              date=(formatExpiry this.listing.expires_at)
+              date=(formatDate this.listing.expires_at)
             }}
           </span>
         {{/if}}

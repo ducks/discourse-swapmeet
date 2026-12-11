@@ -1,13 +1,16 @@
 DV_AGENT ?= swapmeet
 export DV_AGENT
 
-.PHONY: test qunit lint install-hooks release
+.PHONY: test qunit lint screenshots install-hooks release
 
 test:
 	bin/check
 
 qunit:
 	bin/qunit
+
+screenshots:
+	bin/screenshots
 
 lint:
 	bin/lint
