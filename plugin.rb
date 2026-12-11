@@ -2,7 +2,7 @@
 
 # name: discourse-swapmeet
 # about: Local classifieds on Discourse: listings with price, area, and a sold/expired lifecycle.
-# version: 20261207
+# version: 20261210
 # authors: Jake Goldsborough
 # url: https://github.com/ducks/discourse-swapmeet
 
