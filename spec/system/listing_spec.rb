@@ -42,6 +42,24 @@ RSpec.describe "Swapmeet listings" do
     expect(page).to have_css(".swapmeet-listing-badge .swapmeet-price", text: "$200")
   end
 
+  it "hides public replies on listings when they are turned off" do
+    seller = Fabricate(:user, refresh_auto_groups: true)
+    topic = Fabricate(:topic, user: seller, category: for_sale)
+    Fabricate(:post, topic:, user: seller)
+    SwapmeetListing.create!(topic:, currency: "USD", expires_at: 30.days.from_now)
+
+    topic_page.visit_topic(topic)
+    expect(page).to have_css("#topic-footer-buttons .create")
+    expect(page).to have_css(".post-action-menu__reply")
+
+    SiteSetting.swapmeet_public_replies = false
+    topic_page.visit_topic(topic)
+
+    expect(page).to have_css(".swapmeet-reply-to-seller")
+    expect(page).to have_no_css("#topic-footer-buttons .create")
+    expect(page).to have_no_css(".post-action-menu__reply")
+  end
+
   it "lets the seller mark a listing sold and relist it" do
     topic = Fabricate(:topic, user:, category: for_sale)
     Fabricate(:post, topic:, user:)

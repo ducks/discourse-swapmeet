@@ -115,6 +115,7 @@ after_initialize do
   require_relative "lib/discourse_swapmeet/prohibited_flag"
   require_relative "lib/discourse_swapmeet/flag_threshold"
   require_relative "app/jobs/regular/swapmeet_check_listing_flags"
+  require_relative "lib/discourse_swapmeet/guardian_extension"
 
   register_email_unsubscriber(
     DiscourseSwapmeet::SavedSearchDigest::UNSUBSCRIBE_TYPE,
@@ -123,6 +124,7 @@ after_initialize do
   require_relative "app/jobs/scheduled/swapmeet_expire_listings"
 
   reloadable_patch { Topic.has_one :swapmeet_listing }
+  reloadable_patch { Guardian.prepend(DiscourseSwapmeet::GuardianExtension) }
 
   add_permitted_post_create_param(:swapmeet_price)
   add_permitted_post_create_param(:swapmeet_area)
