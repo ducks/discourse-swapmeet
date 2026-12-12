@@ -3,7 +3,7 @@
 require_relative "../../lib/discourse_swapmeet/dev_seed"
 
 RSpec.describe DiscourseSwapmeet::DevSeed do
-  let(:total) { described_class::SECTIONS.values.sum(&:size) }
+  let(:total) { described_class.leaves.sum { |_, _, listings| listings.size } }
 
   it "creates listings in every section through the normal post path" do
     seed = described_class.new.run!
@@ -15,6 +15,12 @@ RSpec.describe DiscourseSwapmeet::DevSeed do
 
     sections = Category.where(parent_category_id: parent.id).pluck(:name)
     expect(sections).to match_array(described_class::SECTIONS.keys)
+
+    for_sale = Category.find_by!(name: "For sale", parent_category_id: parent.id)
+    expect(Category.where(parent_category_id: for_sale.id).pluck(:name)).to match_array(
+      described_class::SECTIONS["For sale"].keys,
+    )
+    expect(SiteSetting.max_category_nesting).to eq(3)
 
     expect(SwapmeetListing.count).to eq(total)
     expect(SwapmeetListing.distinct.pluck(:status)).to match_array(%w[active sold expired])

@@ -18,70 +18,86 @@ module DiscourseSwapmeet
       odd_jobs_ana
     ].freeze
 
-    # [title, price, body]. A nil price is unpriced; "0" is free.
+    # Section => listings, or section => { subsection => listings }. Each
+    # listing is [title, price, body]; a nil price is unpriced, "0" is free.
     SECTIONS = {
-      "For sale" => [
-        [
-          "Mid-century walnut dresser, six drawers",
-          "250",
-          "Solid walnut, original pulls. Some scratches on top, otherwise great. You haul, it's heavy.",
+      "For sale" => {
+        "Furniture" => [
+          [
+            "Mid-century walnut dresser, six drawers",
+            "250",
+            "Solid walnut, original pulls. Some scratches on top, otherwise great. You haul, it's heavy.",
+          ],
+          [
+            "Standing desk frame, dual motor",
+            "180",
+            "Frame only, fits tops up to 72 inches. Memory presets work fine. Pickup only.",
+          ],
+          [
+            "Brass floor lamp, works great",
+            "40",
+            "About five feet tall, three-way switch. New shade last year.",
+          ],
+          [
+            "Queen bed frame with headboard, oak",
+            "150",
+            "Sturdy, no squeaks. Disassembled and ready to go. Mattress not included.",
+          ],
         ],
-        [
-          "Trek FX 2 hybrid bike, 54cm",
-          "320",
-          "Ridden maybe twenty times. New tubes, tuned up last month. Lock and lights included.",
+        "Electronics" => [
+          [
+            "Sony A6000 with kit lens and two batteries",
+            "380",
+            "Shutter count around 9k. Comes with charger, strap and a 64GB card. Small scuff on the grip.",
+          ],
+          [
+            "Electric guitar and 15W practice amp",
+            "210",
+            "Strat copy, plays well, new strings. Amp has a headphone jack. Cable thrown in.",
+          ],
         ],
-        [
-          "Cast iron skillet set (8, 10, 12 inch)",
-          "45",
-          "Well seasoned, no rust. Moving and can't take them all. Cash or Venmo.",
+        "Bikes" => [
+          [
+            "Trek FX 2 hybrid bike, 54cm",
+            "320",
+            "Ridden maybe twenty times. New tubes, tuned up last month. Lock and lights included.",
+          ],
+          [
+            "Kids balance bike, red",
+            "30",
+            "Good first bike for ages 2 to 4. Seat adjusts, tires hold air fine.",
+          ],
         ],
-        [
-          "Sony A6000 with kit lens and two batteries",
-          "380",
-          "Shutter count around 9k. Comes with charger, strap and a 64GB card. Small scuff on the grip.",
+        "Household" => [
+          [
+            "Cast iron skillet set (8, 10, 12 inch)",
+            "45",
+            "Well seasoned, no rust. Moving and can't take them all. Cash or Venmo.",
+          ],
+          [
+            "Vintage Pyrex mixing bowls, set of four",
+            "60",
+            "Primary colors set, no chips. Some dishwasher fade on the yellow one.",
+          ],
+          [
+            "Weber kettle grill 22 inch",
+            "75",
+            "Cleaned and ready for summer. Cover and chimney starter included.",
+          ],
         ],
-        [
-          "Standing desk frame, dual motor",
-          "180",
-          "Frame only, fits tops up to 72 inches. Memory presets work fine. Pickup only.",
+        "General" => [
+          [
+            "Kids snow boots size 2, barely worn",
+            "15",
+            "Outgrew them before winter even started. Blue, waterproof, warm lining.",
+          ],
+          [
+            "Board game lot, twelve games",
+            "55",
+            "Catan, Ticket to Ride, Carcassonne and more. All pieces counted.",
+          ],
         ],
-        [
-          "Brass floor lamp, works great",
-          "40",
-          "About five feet tall, three-way switch. New shade last year.",
-        ],
-        [
-          "Kids snow boots size 2, barely worn",
-          "15",
-          "Outgrew them before winter even started. Blue, waterproof, warm lining.",
-        ],
-        [
-          "Vintage Pyrex mixing bowls, set of four",
-          "60",
-          "Primary colors set, no chips. Some dishwasher fade on the yellow one.",
-        ],
-        [
-          "Weber kettle grill 22 inch",
-          "75",
-          "Cleaned and ready for summer. Cover and chimney starter included.",
-        ],
-        [
-          "Electric guitar and 15W practice amp",
-          "210",
-          "Strat copy, plays well, new strings. Amp has a headphone jack. Cable thrown in.",
-        ],
-        [
-          "Queen bed frame with headboard, oak",
-          "150",
-          "Sturdy, no squeaks. Disassembled and ready to go. Mattress not included.",
-        ],
-        [
-          "Board game lot, twelve games",
-          "55",
-          "Catan, Ticket to Ride, Carcassonne and more. All pieces counted.",
-        ],
-      ],
+      },
       "Housing" => [
         [
           "Sunny 1BR near the park, laundry in building",
@@ -201,6 +217,17 @@ module DiscourseSwapmeet
     SOLD_EVERY = 6
     EXPIRED_EVERY = 9
 
+    # [section, subsection or nil, listings] for every place listings go.
+    def self.leaves
+      SECTIONS.flat_map do |section, entries|
+        if entries.is_a?(Hash)
+          entries.map { |subsection, listings| [section, subsection, listings] }
+        else
+          [[section, nil, entries]]
+        end
+      end
+    end
+
     attr_reader :created, :skipped
 
     def initialize(log: ->(_msg) {})
@@ -217,8 +244,11 @@ module DiscourseSwapmeet
 
       RateLimiter.disable
       index = 0
-      SECTIONS.each do |section, listings|
+      self.class.leaves.each do |section, subsection, listings|
         category = Category.find_by!(name: section, parent_category_id: parent.id)
+        if subsection
+          category = Category.find_by!(name: subsection, parent_category_id: category.id)
+        end
         listings.each do |title, price, body|
           index += 1
           if Topic.exists?(title: title, category_id: category.id)
@@ -255,7 +285,15 @@ module DiscourseSwapmeet
           category
         end
 
-      SECTIONS.each_key { |name| find_or_create_category!(name, parent: parent) }
+      if SiteSetting.max_category_nesting < 3
+        SiteSetting.max_category_nesting = 3
+        @log.call("Set max_category_nesting to 3 for subsections")
+      end
+
+      self.class.leaves.each do |section, subsection, _|
+        category = find_or_create_category!(section, parent: parent)
+        find_or_create_category!(subsection, parent: category) if subsection
+      end
       parent
     end
 

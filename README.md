@@ -15,8 +15,10 @@ More in [docs/screenshots](docs/screenshots), regenerated with
 ## How it works
 
 - **Sections are categories.** Topics in any category listed in
-  `swapmeet_categories`, or a direct subcategory of one, are listings. Set one
-  parent ("Swapmeet") and put sections under it.
+  `swapmeet_categories`, or any category below one, are listings. Set one
+  parent ("Classifieds"), put sections under it, and optionally subsections
+  under those ("For sale" > "Furniture"). Subsections need core's
+  `max_category_nesting` at 3.
 - **One row per listing.** `swapmeet_listings` holds typed columns keyed by
   `topic_id` (cascading delete): `price_cents` (nil = not stated, 0 = free),
   `currency`, `area`, `status` (`active`/`sold`/`expired`, check-constrained),
@@ -35,7 +37,9 @@ More in [docs/screenshots](docs/screenshots), regenerated with
   shows each configured category as a grid of its sections, with the
   active listing count, the five newest listings and their prices, a
   search box scoped to the category, and "Post a listing". A configured
-  category with no subcategories is shown as a single section.
+  category with no subcategories is shown as a single section. A section's
+  subsections are linked under its name with their own counts and roll up
+  into the section's count and newest listings.
 - **Rows.** In listing categories the topic list drops the posters,
   replies, views and activity columns and adds the posting date (the
   renewal date once renewed), so each listing is one line: date, title,
@@ -75,10 +79,11 @@ More in [docs/screenshots](docs/screenshots), regenerated with
   price range and area for that category (`swapmeet_saved_searches`, capped
   by `swapmeet_max_saved_searches`). When a listing is created, a job finds
   matching searches with the filter bar's rules (a parent category's search
-  covers its sections; unpriced listings only match searches without a price
-  range) and sends each user one core `custom` notification. Users who muted
-  or ignored the seller, or can't see the topic, are skipped. Searches are
-  listed and deleted on a private "Saved searches" activity tab.
+  covers its sections and subsections; unpriced listings only match searches
+  without a price range) and sends each user one core `custom` notification.
+  Users who muted or ignored the seller, or can't see the topic, are
+  skipped. Searches are listed and deleted on a private "Saved searches"
+  activity tab.
 - **Digest email.** A daily job emails each user the matches they haven't
   read on the site since their last digest (within the last day), for
   listings still active, built on core's email templating. It honours the
@@ -140,7 +145,8 @@ areas, ages and statuses:
 It posts through the normal composer path as a handful of TL2 sellers. If
 `swapmeet_categories` is empty it creates a "Classifieds" parent and points
 the setting at it; otherwise the sections go under the first configured
-category. Empty `swapmeet_areas` gets a default set. Running it again skips
+category. "For sale" gets subsections, so it sets `max_category_nesting` to
+three. Empty `swapmeet_areas` gets a default set. Running it again skips
 listings that already exist. It refuses to run in production without
 `FORCE=1`.
 

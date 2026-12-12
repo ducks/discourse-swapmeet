@@ -86,6 +86,18 @@ export default class SwapmeetIndex extends Component {
                   <a href={{section.url}}>{{section.name}}</a>
                   <span class="swapmeet-section__count">{{section.count}}</span>
                 </h2>
+                {{#if section.subsections.length}}
+                  <ul class="swapmeet-section__subsections">
+                    {{#each section.subsections as |sub|}}
+                      <li data-category-id={{sub.id}}>
+                        <a href={{sub.url}}>{{sub.name}}</a>
+                        <span
+                          class="swapmeet-section__count"
+                        >{{sub.count}}</span>
+                      </li>
+                    {{/each}}
+                  </ul>
+                {{/if}}
                 {{#if section.latest.length}}
                   <ul class="swapmeet-section__latest">
                     {{#each section.latest as |item|}}

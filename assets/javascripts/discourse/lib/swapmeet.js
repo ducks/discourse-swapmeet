@@ -19,24 +19,22 @@ function configuredIds(siteSettings) {
     .map(Number);
 }
 
-// Mirrors DiscourseSwapmeet.listing_category?: a configured category or a
-// direct subcategory of one.
+// Mirrors DiscourseSwapmeet.listing_category?: a configured category or any
+// category below one.
 export function isListingCategory(site, siteSettings, categoryId) {
-  const id = Number(categoryId);
-  if (!id) {
-    return false;
-  }
-
   const configured = configuredIds(siteSettings);
-  if (configured.includes(id)) {
-    return true;
-  }
+  const parentOf = (id) =>
+    site.categories?.find((c) => c.id === id)?.parent_category_id;
+  let id = Number(categoryId);
 
-  const category = site.categories?.find((c) => c.id === id);
-  return Boolean(
-    category?.parent_category_id &&
-      configured.includes(category.parent_category_id)
-  );
+  // Core nests at most three levels deep.
+  for (let depth = 0; id && depth < 3; depth++) {
+    if (configured.includes(id)) {
+      return true;
+    }
+    id = parentOf(id);
+  }
+  return false;
 }
 
 export function listingAreas(siteSettings) {
