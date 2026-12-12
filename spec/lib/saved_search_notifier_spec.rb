@@ -41,6 +41,21 @@ RSpec.describe DiscourseSwapmeet::SavedSearchNotifier do
       expect(SwapmeetSavedSearch.matching(listing)).to contain_exactly(on_section, on_parent)
     end
 
+    it "matches searches on every category above a subsection" do
+      SiteSetting.max_category_nesting = 3
+      furniture = Fabricate(:category, name: "Furniture", parent_category: for_sale)
+      on_subsection = search(category: furniture)
+      on_section = search
+      on_parent = search(category: swapmeet)
+      search(category: housing)
+
+      expect(SwapmeetSavedSearch.matching(listing(category: furniture))).to contain_exactly(
+        on_subsection,
+        on_section,
+        on_parent,
+      )
+    end
+
     it "applies the price range inclusively" do
       inside = search(min_price_cents: 5_000, max_price_cents: 5_000)
       search(min_price_cents: 5_001)

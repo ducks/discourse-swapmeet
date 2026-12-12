@@ -17,15 +17,17 @@ module("Unit | swapmeet | lib", function (hooks) {
       { id: 11, parent_category_id: 10 },
       { id: 12, parent_category_id: 11 },
       { id: 20 },
+      { id: 21, parent_category_id: 20 },
     ],
   };
   const siteSettings = { swapmeet_categories: "10|30" };
 
-  test("isListingCategory matches configured categories and their children", function (assert) {
+  test("isListingCategory matches configured categories and everything below", function (assert) {
     assert.true(isListingCategory(site, siteSettings, 10));
     assert.true(isListingCategory(site, siteSettings, "11"));
-    assert.false(isListingCategory(site, siteSettings, 12), "grandchild");
+    assert.true(isListingCategory(site, siteSettings, 12), "grandchild");
     assert.false(isListingCategory(site, siteSettings, 20));
+    assert.false(isListingCategory(site, siteSettings, 21));
     assert.false(isListingCategory(site, siteSettings, null));
     assert.false(isListingCategory(site, { swapmeet_categories: "" }, 10));
   });

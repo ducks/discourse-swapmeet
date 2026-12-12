@@ -13,17 +13,28 @@ register_asset "stylesheets/swapmeet.scss"
 module ::DiscourseSwapmeet
   PLUGIN_NAME = "discourse-swapmeet"
 
-  # A configured category or any direct subcategory of one, so sections
-  # like "for sale" and "housing" can live under a single parent.
+  # A configured category or any category below one, so sections like
+  # "for sale" and subsections like "furniture" can live under a single
+  # parent.
   def self.listing_category?(category_id)
     return false if category_id.blank?
 
     configured = SiteSetting.swapmeet_categories_map
     return false if configured.empty?
-    return true if configured.include?(category_id)
 
-    parent_id = Category.where(id: category_id).pick(:parent_category_id)
-    parent_id.present? && configured.include?(parent_id)
+    category_lineage(category_id).any? { |id| configured.include?(id) }
+  end
+
+  # The category and its ancestors, nearest first. Core nests at most three
+  # levels, so this is at most three ids.
+  def self.category_lineage(category_id)
+    ids = []
+    id = category_id
+    while id.present? && !ids.include?(id) && ids.size < 3
+      ids << id
+      id = Category.where(id: id).pick(:parent_category_id)
+    end
+    ids
   end
 
   # Amount in the form the composer and filters accept back: "40" or "40.50".

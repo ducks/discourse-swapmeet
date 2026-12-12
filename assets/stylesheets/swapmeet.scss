@@ -339,6 +339,22 @@
     font-weight: normal;
   }
 
+  .swapmeet-section__subsections {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 1em;
+    margin: 0 0 0.75em;
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-down-1);
+
+    li {
+      display: flex;
+      align-items: baseline;
+      gap: 0.35em;
+    }
+  }
+
   .swapmeet-section__latest {
     margin: 0 0 0.5em;
     padding: 0;

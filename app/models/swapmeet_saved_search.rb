@@ -15,12 +15,12 @@ class SwapmeetSavedSearch < ActiveRecord::Base
   validate :price_range_in_order
 
   # Searches a new listing satisfies, using the same rules as the filter bar:
-  # the search's category is the listing's category or its parent, an
+  # the search's category is the listing's category or one above it, an
   # unpriced listing only matches searches without a price range, and area is
   # exact when areas are configured, a substring otherwise.
   def self.matching(listing)
     topic = listing.topic
-    category_ids = [topic.category_id, topic.category&.parent_category_id].compact
+    category_ids = DiscourseSwapmeet.category_lineage(topic.category_id)
     searches = where(category_id: category_ids).where.not(user_id: topic.user_id)
 
     price = listing.price_cents

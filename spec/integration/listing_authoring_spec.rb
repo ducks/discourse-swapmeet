@@ -36,6 +36,15 @@ RSpec.describe "Swapmeet listing authoring" do
       )
     end
 
+    it "creates a listing for topics in a subsection below a section" do
+      SiteSetting.max_category_nesting = 3
+      furniture = Fabricate(:category, name: "Furniture", parent_category: for_sale)
+
+      post = create_topic(category: furniture, swapmeet_price: "250")
+
+      expect(SwapmeetListing.find_by(topic_id: post.topic_id)).to be_present
+    end
+
     it "notifies matching saved searches once the listing exists" do
       buyer = Fabricate(:user)
       SwapmeetSavedSearch.create!(user: buyer, category: swapmeet, max_price_cents: 30_000)
