@@ -37,3 +37,5 @@ plugins:
     default: 3
     min: 0
     max: 50
+  swapmeet_public_replies:
+    default: true

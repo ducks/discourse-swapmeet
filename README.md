@@ -70,6 +70,11 @@ More in [docs/screenshots](docs/screenshots), regenerated with
   listing and linking back to it. It follows core PM rules (who may send
   PMs, the seller's PM preference, suspensions) and is hidden from the
   seller. Logged-out visitors get the button as a login prompt.
+- **Public replies.** On by default. With `swapmeet_public_replies` off,
+  only staff can reply in a listing topic, so "Reply to seller" is the way
+  to reach the seller. Core's reply buttons hide because the topic reports
+  `can_create_post: false`; the seller can still edit the listing, and
+  existing replies stay visible.
 - **Seller listings.** Profiles get a "Listings" activity tab: the user's
   listings in every status, built on core's created-by list with
   `swapmeet_listings_only=true`. The seller (or a moderator) gets mark sold,
@@ -123,6 +128,7 @@ More in [docs/screenshots](docs/screenshots), regenerated with
 | `swapmeet_max_saved_searches` | 20 | saved searches per user |
 | `swapmeet_saved_search_digest` | true | daily email of unseen saved search matches |
 | `swapmeet_flags_to_hide` | 3 | distinct flaggers that hide a listing; 0 = core only |
+| `swapmeet_public_replies` | true | anyone can reply in listing topics; off = staff only |
 
 ## Development
 
