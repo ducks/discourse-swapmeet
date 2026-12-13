@@ -98,92 +98,114 @@ module DiscourseSwapmeet
           ],
         ],
       },
-      "Housing" => [
-        [
-          "Sunny 1BR near the park, laundry in building",
-          "1450",
-          "Second floor, south facing, hardwood floors. Cats okay. Available the first of the month.",
+      "Housing" => {
+        "Apartments" => [
+          [
+            "Sunny 1BR near the park, laundry in building",
+            "1450",
+            "Second floor, south facing, hardwood floors. Cats okay. Available the first of the month.",
+          ],
+          [
+            "2BR 1BA duplex with yard",
+            "1850",
+            "Fenced yard, off-street parking for one car. Dogs considered. One year lease.",
+          ],
+          [
+            "Studio above the bakery, all utilities",
+            "1100",
+            "Small but bright, smells like bread every morning. Street parking only.",
+          ],
         ],
-        [
-          "Room in quiet 3BR house, shared kitchen",
-          "750",
-          "Furnished room, utilities included. Two housemates who work days. No smokers please.",
+        "Rooms and shares" => [
+          [
+            "Room in quiet 3BR house, shared kitchen",
+            "750",
+            "Furnished room, utilities included. Two housemates who work days. No smokers please.",
+          ],
         ],
-        [
-          "2BR 1BA duplex with yard",
-          "1850",
-          "Fenced yard, off-street parking for one car. Dogs considered. One year lease.",
+        "Sublets" => [
+          [
+            "Summer sublet, 2BR apartment June to August",
+            "1600",
+            "Fully furnished, bike storage, close to the bus line. Flexible on dates.",
+          ],
         ],
-        [
-          "Garage space for storage, monthly",
-          "120",
-          "Dry, lockable single garage. Good for a car or boxes. No workshop use.",
+        "Parking and storage" => [
+          [
+            "Garage space for storage, monthly",
+            "120",
+            "Dry, lockable single garage. Good for a car or boxes. No workshop use.",
+          ],
         ],
-        [
-          "Studio above the bakery, all utilities",
-          "1100",
-          "Small but bright, smells like bread every morning. Street parking only.",
+      },
+      "Jobs" => {
+        "Food and drink" => [
+          [
+            "Line cook, evenings and weekends",
+            nil,
+            "Busy neighborhood diner looking for a line cook. Some experience needed. $19/hr plus tips. Stop by after 2pm.",
+          ],
+          [
+            "Barista, early mornings",
+            nil,
+            "Small cafe, 6am to noon shifts. We'll train the right person. Tips are good.",
+          ],
         ],
-        [
-          "Summer sublet, 2BR apartment June to August",
-          "1600",
-          "Fully furnished, bike storage, close to the bus line. Flexible on dates.",
+        "Office" => [
+          [
+            "Part-time bookkeeper for small shop",
+            nil,
+            "About ten hours a week, flexible schedule. QuickBooks experience a must. Pay depends on experience.",
+          ],
         ],
-      ],
-      "Jobs" => [
-        [
-          "Line cook, evenings and weekends",
-          nil,
-          "Busy neighborhood diner looking for a line cook. Some experience needed. $19/hr plus tips. Stop by after 2pm.",
+        "General labor" => [
+          [
+            "Dog walker, weekday middays",
+            nil,
+            "Two friendly labs need a walk around noon, Monday to Friday. Must be reliable. $20 per walk.",
+          ],
+          [
+            "Warehouse help, Saturday shifts",
+            nil,
+            "Loading and sorting for a local delivery company. Must lift 50 lbs. $18/hr, paid weekly.",
+          ],
         ],
-        [
-          "Part-time bookkeeper for small shop",
-          nil,
-          "About ten hours a week, flexible schedule. QuickBooks experience a must. Pay depends on experience.",
+      },
+      "Services" => {
+        "Household" => [
+          [
+            "Handyman, small repairs and assembly",
+            nil,
+            "Shelves, furniture assembly, leaky faucets, drywall patches. Fair rates, references available.",
+          ],
+          [
+            "Tailoring and alterations",
+            nil,
+            "Hems, zippers, taking in or letting out. Quick turnaround, reasonable prices.",
+          ],
         ],
-        [
-          "Dog walker, weekday middays",
-          nil,
-          "Two friendly labs need a walk around noon, Monday to Friday. Must be reliable. $20 per walk.",
+        "Lessons" => [
+          [
+            "Piano lessons for beginners, any age",
+            "35",
+            "Price is per half hour lesson. Twenty years teaching. Your place or mine.",
+          ],
         ],
-        [
-          "Warehouse help, Saturday shifts",
-          nil,
-          "Loading and sorting for a local delivery company. Must lift 50 lbs. $18/hr, paid weekly.",
+        "Moving and hauling" => [
+          [
+            "Moving help with a pickup truck",
+            nil,
+            "Two guys and a truck for small moves and dump runs. Call for a quote.",
+          ],
         ],
-        [
-          "Barista, early mornings",
-          nil,
-          "Small cafe, 6am to noon shifts. We'll train the right person. Tips are good.",
+        "Repair" => [
+          [
+            "Bike repair and tune-ups",
+            "50",
+            "Basic tune-up price, parts extra. Usually done same week. Pickup available nearby.",
+          ],
         ],
-      ],
-      "Services" => [
-        [
-          "Handyman, small repairs and assembly",
-          nil,
-          "Shelves, furniture assembly, leaky faucets, drywall patches. Fair rates, references available.",
-        ],
-        [
-          "Piano lessons for beginners, any age",
-          "35",
-          "Price is per half hour lesson. Twenty years teaching. Your place or mine.",
-        ],
-        [
-          "Bike repair and tune-ups",
-          "50",
-          "Basic tune-up price, parts extra. Usually done same week. Pickup available nearby.",
-        ],
-        [
-          "Moving help with a pickup truck",
-          nil,
-          "Two guys and a truck for small moves and dump runs. Call for a quote.",
-        ],
-        [
-          "Tailoring and alterations",
-          nil,
-          "Hems, zippers, taking in or letting out. Quick turnaround, reasonable prices.",
-        ],
-      ],
+      },
       "Free stuff" => [
         [
           "Free moving boxes, about thirty",

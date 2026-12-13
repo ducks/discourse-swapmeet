@@ -28,23 +28,33 @@ RSpec.describe "Swapmeet classifieds index" do
     sign_in(user)
   end
 
-  it "shows every section with its newest listings and links into each" do
+  it "shows a directory of sections with counts and links into each" do
     visit("/")
     find(".sidebar-section-link[data-link-name='swapmeet-index']").click
 
     expect(page).to have_current_path("/swapmeet")
     expect(page).to have_css(".swapmeet-index__title", text: "Classifieds")
 
-    for_sale_box = find(".swapmeet-section[data-category-id='#{for_sale.id}']")
-    expect(for_sale_box).to have_css(".swapmeet-section__count", text: "1")
-    expect(for_sale_box).to have_link("Walnut dresser, six drawers")
-    expect(for_sale_box).to have_css(".swapmeet-price", text: "$250")
-    expect(find(".swapmeet-section[data-category-id='#{housing.id}']")).to have_link(
-      "Sunny one bedroom near the park",
+    for_sale_entry = find(".swapmeet-section[data-category-id='#{for_sale.id}']")
+    expect(for_sale_entry).to have_css(".swapmeet-section__count", text: "1")
+    expect(find(".swapmeet-section[data-category-id='#{housing.id}']")).to have_css(
+      ".swapmeet-section__count",
+      text: "1",
     )
 
-    for_sale_box.find(".swapmeet-section__all").click
+    for_sale_entry.find(".swapmeet-section__name a").click
     expect(page).to have_current_path(%r{/c/#{classifieds.slug}/#{for_sale.slug}/#{for_sale.id}})
+  end
+
+  it "links each area to the category's listings filtered by it" do
+    SiteSetting.swapmeet_areas = "Eastside|Westside"
+    visit("/swapmeet")
+
+    find(".swapmeet-index__areas a", text: /eastside/i).click
+
+    expect(page).to have_current_path(/swapmeet_area=Eastside/)
+    expect(page).to have_css(".topic-list-item[data-topic-id='#{dresser.id}']")
+    expect(find(".swapmeet-filter-area select").value).to eq("Eastside")
   end
 
   it "lists listings as dated one-line rows without discussion columns" do
