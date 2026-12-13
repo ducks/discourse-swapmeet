@@ -24,19 +24,19 @@ module DiscourseSwapmeet
       "For sale" => {
         "Furniture" => [
           [
-            "Mid-century walnut dresser, six drawers",
+            "Antique walnut chest of drawers",
             "250",
-            "Solid walnut, original pulls. Some scratches on top, otherwise great. You haul, it's heavy.",
+            "Four drawers, original brass pulls. Some wear on top, otherwise great. You haul, it's heavy.",
           ],
           [
-            "Standing desk frame, dual motor",
+            "Standing desk, dual motor",
             "180",
-            "Frame only, fits tops up to 72 inches. Memory presets work fine. Pickup only.",
+            "Holds two monitors easily, memory presets work fine. Monitors and stool not included. Pickup only.",
           ],
           [
-            "Brass floor lamp, works great",
+            "Floor lamp with red shade, works great",
             "40",
-            "About five feet tall, three-way switch. New shade last year.",
+            "Height adjustable, about five feet at full stretch. New shade last year.",
           ],
           [
             "Queen bed frame with headboard, oak",
@@ -58,26 +58,26 @@ module DiscourseSwapmeet
         ],
         "Bikes" => [
           [
-            "Trek FX 2 hybrid bike, 54cm",
+            "White hybrid bike, medium frame",
             "320",
             "Ridden maybe twenty times. New tubes, tuned up last month. Lock and lights included.",
           ],
           [
-            "Kids balance bike, red",
+            "Kids balance bike, green",
             "30",
             "Good first bike for ages 2 to 4. Seat adjusts, tires hold air fine.",
           ],
         ],
         "Household" => [
           [
-            "Cast iron skillet set (8, 10, 12 inch)",
+            "Two cast iron skillets, 10 and 12 inch",
             "45",
             "Well seasoned, no rust. Moving and can't take them all. Cash or Venmo.",
           ],
           [
-            "Vintage Pyrex mixing bowls, set of four",
+            "Pyrex measuring cups, 2 and 4 cup",
             "60",
-            "Primary colors set, no chips. Some dishwasher fade on the yellow one.",
+            "Classic red lettering, no chips. A little dishwasher fade on the small one.",
           ],
           [
             "Weber kettle grill 22 inch",
@@ -87,14 +87,14 @@ module DiscourseSwapmeet
         ],
         "General" => [
           [
-            "Kids snow boots size 2, barely worn",
+            "Duck boots, women's 8, barely worn",
             "15",
-            "Outgrew them before winter even started. Blue, waterproof, warm lining.",
+            "Bought for one winter and barely used. Waterproof, warm lining.",
           ],
           [
             "Board game lot, twelve games",
             "55",
-            "Catan, Ticket to Ride, Carcassonne and more. All pieces counted.",
+            "Castles of Burgundy, Ticket to Ride, Carcassonne and more. All pieces counted.",
           ],
         ],
       },
@@ -208,9 +208,36 @@ module DiscourseSwapmeet
         [
           "Free couch, clean, no pets",
           "0",
-          "Gray three-seater, a little worn on the arms. Has to go by Sunday.",
+          "Black leather three-seater, a little worn on the arms. Has to go by Sunday.",
         ],
       ],
+    }.freeze
+
+    PHOTO_DIR = File.expand_path("../../db/seed_images", __dir__)
+
+    # Listing title => photo in PHOTO_DIR. All public domain or CC0, sources
+    # in its CREDITS.md. Listings without one show the gallery placeholder.
+    PHOTOS = {
+      "Antique walnut chest of drawers" => "dresser.jpg",
+      "Standing desk, dual motor" => "desk.jpg",
+      "Floor lamp with red shade, works great" => "lamp.jpg",
+      "Sony A6000 with kit lens and two batteries" => "camera.jpg",
+      "Electric guitar and 15W practice amp" => "guitar.jpg",
+      "White hybrid bike, medium frame" => "bike.jpg",
+      "Kids balance bike, green" => "balance-bike.jpg",
+      "Two cast iron skillets, 10 and 12 inch" => "skillets.jpg",
+      "Pyrex measuring cups, 2 and 4 cup" => "pyrex.jpg",
+      "Duck boots, women's 8, barely worn" => "boots.jpg",
+      "Board game lot, twelve games" => "board-games.jpg",
+      "Sunny 1BR near the park, laundry in building" => "one-bedroom.jpg",
+      "2BR 1BA duplex with yard" => "duplex.jpg",
+      "Studio above the bakery, all utilities" => "studio.jpg",
+      "Summer sublet, 2BR apartment June to August" => "sublet.jpg",
+      "Free moving boxes, about thirty" => "boxes.jpg",
+      "Free firewood, already split" => "firewood.jpg",
+      "Free upright piano, you move it" => "piano.jpg",
+      "Free garden pots and planters" => "pots.jpg",
+      "Free couch, clean, no pets" => "couch.jpg",
     }.freeze
 
     # Every Nth listing is closed out, so lists show every status.
@@ -337,11 +364,15 @@ module DiscourseSwapmeet
         end
       created_at = Time.zone.now - age
 
+      raw = body
+      upload = photo_upload!(title, seller)
+      raw = "#{body}\n\n![#{title}|#{upload.width}x#{upload.height}](#{upload.short_url})" if upload
+
       post =
         PostCreator.create!(
           seller,
           title: title,
-          raw: body,
+          raw: raw,
           category: category.id,
           created_at: created_at,
           swapmeet_price: price,
@@ -350,6 +381,9 @@ module DiscourseSwapmeet
       # The sellers stand in for established users, so drop the "first time
       # posting" banner core adds to their first post.
       PostCustomField.where(post_id: post.id, name: Post::NOTICE).delete_all
+      # Sets the topic image and thumbnails now rather than whenever Sidekiq
+      # gets to it, so the gallery has photos as soon as the seed finishes.
+      Jobs::ProcessPost.new.execute(post_id: post.id) if upload
       topic = post.topic
       listing = SwapmeetListing.find_by!(topic_id: topic.id)
       listing.update_columns(
@@ -364,6 +398,18 @@ module DiscourseSwapmeet
       elsif (index % SOLD_EVERY).zero?
         lifecycle.mark_sold!
       end
+    end
+
+    def photo_upload!(title, seller)
+      file = PHOTOS[title]
+      return if file.nil?
+
+      upload =
+        File.open(File.join(PHOTO_DIR, file)) do |io|
+          UploadCreator.new(io, file).create_for(seller.id)
+        end
+      raise "Seed photo #{file}: #{upload.errors.full_messages.join(", ")}" if upload.errors.any?
+      upload
     end
   end
 end

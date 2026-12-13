@@ -46,7 +46,7 @@ RSpec.describe "Swapmeet screenshots", if: ENV["SWAPMEET_SCREENSHOTS"].present? 
     shot("03-section-gallery")
     find(".swapmeet-view-list").click
 
-    topic = Topic.find_by!(title: "Mid-century walnut dresser, six drawers")
+    topic = Topic.find_by!(title: "Antique walnut chest of drawers")
     visit(topic.url)
     expect(page).to have_css(".swapmeet-listing-header")
     shot("04-listing")

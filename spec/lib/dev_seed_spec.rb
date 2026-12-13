@@ -33,6 +33,22 @@ RSpec.describe DiscourseSwapmeet::DevSeed do
     expect(SwapmeetListing.active.where("expires_at <= ?", Time.zone.now)).not_to exist
   end
 
+  it "attaches each seed photo as its listing's topic image" do
+    described_class.new.run!
+
+    described_class::PHOTOS.each_key do |title|
+      expect(Topic.find_by!(title:).image_upload).to be_present, title
+    end
+  end
+
+  it "credits every committed seed photo" do
+    credits = File.read(File.join(described_class::PHOTO_DIR, "CREDITS.md"))
+    files = Dir.children(described_class::PHOTO_DIR) - ["CREDITS.md"]
+
+    expect(files).to match_array(described_class::PHOTOS.values)
+    files.each { |file| expect(credits).to include(file) }
+  end
+
   it "skips listings that already exist when run again" do
     described_class.new.run!
     seed = described_class.new.run!
