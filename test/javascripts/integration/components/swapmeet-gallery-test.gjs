@@ -7,7 +7,7 @@ import SwapmeetGallery from "discourse/plugins/discourse-swapmeet/discourse/comp
 module("Integration | swapmeet | gallery", function (hooks) {
   setupRenderingTest(hooks);
 
-  test("renders a card per topic with image fallback and load more", async function (assert) {
+  test("renders a card per listing with image fallback and load more", async function (assert) {
     let loads = 0;
     const list = EmberObject.create({
       canLoadMore: true,
@@ -25,6 +25,12 @@ module("Integration | swapmeet | gallery", function (hooks) {
           },
         },
         { id: 2, url: "/t/chat/2", title: "About this category" },
+        {
+          id: 3,
+          url: "/t/couch/3",
+          title: "Leather couch",
+          swapmeet_listing: { price_cents: 0, currency: "USD", status: "active" },
+        },
       ],
       loadMore() {
         loads++;
@@ -40,7 +46,10 @@ module("Integration | swapmeet | gallery", function (hooks) {
       .hasAttribute("src", "/images/lamp.jpg");
     assert.dom(".swapmeet-card[data-topic-id='1'] .swapmeet-price").hasText("$40");
     assert
-      .dom(".swapmeet-card[data-topic-id='2'] .swapmeet-card__no-image")
+      .dom(".swapmeet-card[data-topic-id='2']")
+      .doesNotExist("plain topics stay out of the gallery");
+    assert
+      .dom(".swapmeet-card[data-topic-id='3'] .swapmeet-card__no-image")
       .exists();
 
     await click(".swapmeet-gallery-load-more");
