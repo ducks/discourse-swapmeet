@@ -57,6 +57,19 @@ RSpec.describe "Swapmeet classifieds index" do
     expect(find(".swapmeet-filter-area select").value).to eq("Eastside")
   end
 
+  it "serves the directory at the root path when it is the homepage" do
+    SiteSetting.default_homepage = "swapmeet"
+
+    visit("/")
+    expect(page).to have_css(".swapmeet-section[data-category-id='#{for_sale.id}']")
+    expect(page).to have_current_path("/")
+
+    visit("/latest")
+    find("#site-logo").click
+    expect(page).to have_css(".swapmeet-index")
+    expect(page).to have_current_path("/")
+  end
+
   it "lists listings as dated one-line rows without discussion columns" do
     visit("/c/#{for_sale.slug}/#{for_sale.id}")
 

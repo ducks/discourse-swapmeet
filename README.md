@@ -39,7 +39,10 @@ More in [docs/screenshots](docs/screenshots), regenerated with
   category's listings filtered by area, beside columns of sections with
   their subsections and active listing counts. A subsection's listings
   count toward its section. A configured category with no subcategories
-  is shown as a single section.
+  is shown as a single section. Admins can make it the site's homepage by
+  picking "Classifieds" in core's `default_homepage` setting (offered once
+  `swapmeet_categories` is set); crawlers keep the regular homepage, since
+  the page renders client-side.
 - **Rows.** In listing categories the topic list drops the posters,
   replies, views and activity columns and adds the posting date (the
   renewal date once renewed), so each listing is one line: date, title,

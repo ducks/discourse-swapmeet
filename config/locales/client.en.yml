@@ -2,6 +2,7 @@ en:
   js:
     swapmeet:
       free: "Free"
+      homepage_option: "Classifieds"
       index:
         title: "Classifieds"
         sidebar_title: "Browse all listing sections"

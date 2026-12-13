@@ -89,6 +89,18 @@ end
 
 require_relative "lib/discourse_swapmeet/engine"
 
+# Offers /swapmeet as a choice for core's default_homepage setting. The
+# page is rendered client-side, so crawlers keep the regular homepage.
+register_homepage(
+  "swapmeet",
+  name: "swapmeet.homepage_option",
+  path: "/swapmeet",
+  route: "discourse_swapmeet/sections#show",
+  anonymous: true,
+  enabled: -> { SiteSetting.swapmeet_enabled && SiteSetting.swapmeet_categories_map.any? },
+  available: ->(guardian:, request:) { !CrawlerDetection.crawler_layout_request?(request) },
+)
+
 after_initialize do
   register_seedfu_fixtures(File.expand_path("db/fixtures", __dir__))
 
