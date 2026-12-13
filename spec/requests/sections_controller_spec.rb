@@ -34,7 +34,7 @@ RSpec.describe DiscourseSwapmeet::SectionsController do
     response.parsed_body["groups"].sole["sections"]
   end
 
-  it "lists each section with its active listing count and newest listings" do
+  it "lists each section with its active listing count" do
     listing!(for_sale, "Walnut dresser for sale here")
     listing!(for_sale, "Hybrid bike in good shape")
     listing!(for_sale, "Sold camera body only", status: "sold")
@@ -45,11 +45,6 @@ RSpec.describe DiscourseSwapmeet::SectionsController do
 
     expect(by_name.keys).to contain_exactly("For sale", "Housing")
     expect(by_name["For sale"]["count"]).to eq(2)
-    expect(by_name["For sale"]["latest"].map { |l| l["title"] }).to contain_exactly(
-      "Walnut dresser for sale here",
-      "Hybrid bike in good shape",
-    )
-    expect(by_name["For sale"]["latest"].first["listing"]["price"]).to eq("10")
     expect(by_name["Housing"]["count"]).to eq(1)
   end
 
@@ -66,7 +61,6 @@ RSpec.describe DiscourseSwapmeet::SectionsController do
 
     expect(by_name.keys).to contain_exactly("For sale", "Housing")
     expect(by_name["For sale"]["count"]).to eq(3)
-    expect(by_name["For sale"]["latest"].size).to eq(3)
     expect(by_name["For sale"]["subsections"]).to contain_exactly(
       include("name" => "Furniture", "count" => 1, "url" => furniture.url),
       include("name" => "Bikes", "count" => 1),

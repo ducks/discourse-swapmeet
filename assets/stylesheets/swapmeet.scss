@@ -259,10 +259,20 @@
   margin-bottom: 1em;
 }
 
-// Classifieds rows: one dense line per listing, date first.
+// Classifieds look: dense text, titles as plain links, and a visited color
+// mixed from the theme's own colors so it follows light and dark schemes.
+:root {
+  --swapmeet-visited: color-mix(in srgb, var(--tertiary) 55%, var(--danger));
+}
+
+// Rows: one dense line per listing, date first.
 .topic-list-item.swapmeet-row {
+  // Core colors titles from these, read or not.
+  --title-color: var(--tertiary);
+  --title-color--read: var(--swapmeet-visited);
+
   .main-link {
-    padding-block: 0.35em;
+    padding-block: 0.25em;
   }
 
   .link-top-line {
@@ -283,110 +293,105 @@
   vertical-align: middle;
 }
 
-.swapmeet-index__group + .swapmeet-index__group {
-  margin-top: 2em;
+// Front page: a rail beside a directory of sections and subsections.
+.swapmeet-index__group {
+  display: grid;
+  grid-template-columns: 11em 1fr;
+  gap: 2.5em;
+
+  + .swapmeet-index__group {
+    margin-top: 2.5em;
+  }
+
+  @media screen and (max-width: 40em) {
+    grid-template-columns: 1fr;
+    gap: 1.5em;
+  }
 }
 
-.swapmeet-index__header {
+.swapmeet-index__rail {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1em;
-  margin-bottom: 1em;
+  flex-direction: column;
+  gap: 0.75em;
+  font-size: var(--font-down-1);
 
   .swapmeet-index__title {
     margin: 0;
-    font-size: var(--font-up-3);
+    font-size: var(--font-up-2);
 
     a {
       color: var(--primary);
     }
   }
 
-  .swapmeet-index__search {
-    flex: 1 1 16em;
-    max-width: 28em;
-
-    input {
-      width: 100%;
-      margin: 0;
-    }
+  .swapmeet-index__post {
+    font-weight: bold;
   }
 
-  .swapmeet-index__post {
-    margin-left: auto;
+  .swapmeet-index__search input {
+    width: 100%;
+    margin: 0;
   }
 }
 
-.swapmeet-index__sections {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18em, 1fr));
-  gap: 1.5em 2em;
+.swapmeet-index__rail-heading {
+  margin: 0.5em 0 0;
+  padding-bottom: 0.15em;
+  border-bottom: 1px solid var(--primary-low);
+  font-size: var(--font-0);
+  text-transform: lowercase;
+}
+
+.swapmeet-index__areas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-transform: lowercase;
+
+  li {
+    padding: 0.1em 0;
+  }
+}
+
+.swapmeet-index__directory {
+  column-width: 14em;
+  column-gap: 2.5em;
 }
 
 .swapmeet-section {
+  break-inside: avoid;
+  margin-bottom: 1.5em;
+
   .swapmeet-section__name {
     display: flex;
     align-items: baseline;
-    gap: 0.5em;
-    margin: 0 0 0.5em;
-    padding-bottom: 0.25em;
+    gap: 0.4em;
+    margin: 0 0 0.35em;
+    padding-bottom: 0.15em;
     border-bottom: 1px solid var(--primary-low);
-    font-size: var(--font-up-1);
+    font-size: var(--font-0);
+    text-transform: lowercase;
   }
 
   .swapmeet-section__count {
     color: var(--primary-medium);
-    font-size: var(--font-down-1);
+    font-size: var(--font-down-2);
     font-weight: normal;
+    margin-left: 0.25em;
   }
 
   .swapmeet-section__subsections {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25em 1em;
-    margin: 0 0 0.75em;
-    padding: 0;
-    list-style: none;
-    font-size: var(--font-down-1);
-
-    li {
-      display: flex;
-      align-items: baseline;
-      gap: 0.35em;
-    }
-  }
-
-  .swapmeet-section__latest {
-    margin: 0 0 0.5em;
-    padding: 0;
-    list-style: none;
-
-    li {
-      display: flex;
-      align-items: baseline;
-      gap: 0.5em;
-      padding: 0.15em 0;
-    }
-
-    a {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .swapmeet-price {
-      margin-left: auto;
-      font-size: var(--font-down-1);
-    }
-  }
-
-  .swapmeet-section__all {
-    font-size: var(--font-down-1);
-  }
-
-  .swapmeet-section__empty {
-    color: var(--primary-medium);
+    column-width: 9em;
+    column-gap: 1em;
     margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-down-1);
+    text-transform: lowercase;
+
+    li {
+      padding: 0.1em 0;
+      break-inside: avoid;
+    }
   }
 }

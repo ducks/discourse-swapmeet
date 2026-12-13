@@ -33,18 +33,19 @@ More in [docs/screenshots](docs/screenshots), regenerated with
   categories (a select when areas are configured). Topic lists show price,
   area, and a sold/expired badge after the title; the topic page shows a
   listing header with the expiry date.
-- **Front page.** `/swapmeet` (linked as "Classifieds" in the sidebar)
-  shows each configured category as a grid of its sections, with the
-  active listing count, the five newest listings and their prices, a
-  search box scoped to the category, and "Post a listing". A configured
-  category with no subcategories is shown as a single section. A section's
-  subsections are linked under its name with their own counts and roll up
-  into the section's count and newest listings.
+- **Front page.** `/swapmeet` (linked as "Classifieds" in the sidebar) is
+  a directory per configured category: a rail with "Post a listing", a
+  search box scoped to the category, and the areas linked to the
+  category's listings filtered by area, beside columns of sections with
+  their subsections and active listing counts. A subsection's listings
+  count toward its section. A configured category with no subcategories
+  is shown as a single section.
 - **Rows.** In listing categories the topic list drops the posters,
   replies, views and activity columns and adds the posting date (the
   renewal date once renewed), so each listing is one line: date, title,
   price, area. Core's list stays underneath, so bulk select, unread state
-  and paging still work.
+  and paging still work. Titles use the theme's link color, and a purple
+  mixed from its colors once read, so they follow light and dark schemes.
 - **Lifecycle.** The seller (or a moderator) can mark a listing sold, which
   closes the topic. Renew extends `expires_at` and bumps the topic; an active
   listing can be renewed once `swapmeet_renew_after_days` have passed, while
