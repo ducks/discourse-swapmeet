@@ -6,8 +6,12 @@ import SwapmeetPrice from "./swapmeet-price.gjs";
 import SwapmeetStatus from "./swapmeet-status.gjs";
 
 export default class SwapmeetGallery extends Component {
+  // Listings only: the category's "About" topic and any other plain topics
+  // stay in the list view.
   get topics() {
-    return get(this.args.list, "topics") || [];
+    return (get(this.args.list, "topics") || []).filter(
+      (topic) => topic.swapmeet_listing
+    );
   }
 
   get canLoadMore() {
