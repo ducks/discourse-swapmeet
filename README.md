@@ -148,7 +148,9 @@ areas, ages and statuses:
 
     dv run --name swapmeet -- bash -lc 'cd /var/www/discourse && LOAD_PLUGINS=1 bin/rake swapmeet:seed'
 
-It posts through the normal composer path as a handful of TL2 sellers. If
+It posts through the normal composer path as a handful of TL2 sellers, with
+public-domain photos from `db/seed_images` (sources in its `CREDITS.md`) on
+most listings so the gallery has something to show. If
 `swapmeet_categories` is empty it creates a "Classifieds" parent and points
 the setting at it; otherwise the sections go under the first configured
 category. "For sale" gets subsections, so it sets `max_category_nesting` to
