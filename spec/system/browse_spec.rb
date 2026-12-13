@@ -61,8 +61,11 @@ RSpec.describe "Swapmeet browse filters" do
   it "switches to a remembered gallery view" do
     upload = Fabricate(:image_upload)
     couch.update!(image_upload: upload)
+    plain = Fabricate(:topic, category: swapmeet, title: "Plain topic without a listing")
+    Fabricate(:post, topic: plain)
 
     visit("/c/#{swapmeet.slug}/#{swapmeet.id}")
+    expect(topic_list).to have_topic(plain)
     find(".swapmeet-view-gallery").click
 
     expect(page).to have_css(".swapmeet-card", count: 2)
