@@ -31,8 +31,12 @@ More in [docs/screenshots](docs/screenshots), regenerated with
   listings must pick one; when empty, area is free text.
 - **UI.** Price and area fields appear in the composer for listing
   categories (a select when areas are configured). Topic lists show price,
-  area, and a sold/expired badge after the title; the topic page shows a
-  listing header with the expiry date.
+  area, and a sold/expired badge after the title.
+- **Listing page.** Craigslist layout: "Title - $250 (Eastside)" on the
+  title line, reply-to-seller and sold/renew buttons above the post, the
+  photos moved ahead of the description (one large, thumbnails beneath to
+  swap it, lightbox kept), and the small print at the bottom: post id,
+  posted, updated after a renewal, expires.
 - **Front page.** `/swapmeet` (linked as "Classifieds" in the sidebar) is
   a directory per configured category: a rail with "Post a listing", a
   search box scoped to the category, and the areas linked to the
