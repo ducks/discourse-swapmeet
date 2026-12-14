@@ -6,9 +6,6 @@ import { getAbsoluteURL } from "discourse/lib/get-url";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import SwapmeetListingActions from "../../components/swapmeet-listing-actions.gjs";
-import SwapmeetPrice from "../../components/swapmeet-price.gjs";
-import SwapmeetStatus from "../../components/swapmeet-status.gjs";
-import { formatDate } from "../../lib/swapmeet.js";
 
 export default class SwapmeetListingHeader extends Component {
   @service composer;
@@ -32,6 +29,17 @@ export default class SwapmeetListingHeader extends Component {
     );
   }
 
+  get hasActions() {
+    const listing = this.listing;
+    return (
+      listing &&
+      (listing.can_contact_seller ||
+        this.showLoginToReply ||
+        listing.can_mark_sold ||
+        listing.can_renew)
+    );
+  }
+
   @action
   replyToSeller() {
     const title = get(this.topic, "title");
@@ -45,29 +53,8 @@ export default class SwapmeetListingHeader extends Component {
   }
 
   <template>
-    {{#if this.listing}}
+    {{#if this.hasActions}}
       <div class="swapmeet-listing-header">
-        <SwapmeetPrice @listing={{this.listing}} />
-        {{#if this.listing.area}}
-          <span class="swapmeet-area">{{this.listing.area}}</span>
-        {{/if}}
-        <SwapmeetStatus @listing={{this.listing}} />
-        {{#if this.listing.posted_at}}
-          <span class="swapmeet-posted-on">
-            {{i18n
-              "swapmeet.posted_on"
-              date=(formatDate this.listing.posted_at)
-            }}
-          </span>
-        {{/if}}
-        {{#if (eq this.listing.status "active")}}
-          <span class="swapmeet-expires">
-            {{i18n
-              "swapmeet.expires_on"
-              date=(formatDate this.listing.expires_at)
-            }}
-          </span>
-        {{/if}}
         <span class="swapmeet-actions">
           {{#if this.listing.can_contact_seller}}
             <DButton

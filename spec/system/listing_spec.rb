@@ -23,8 +23,8 @@ RSpec.describe "Swapmeet listings" do
     find(".swapmeet-composer-area input").fill_in(with: "Eastside")
     composer.submit
 
-    expect(page).to have_css(".swapmeet-listing-header .swapmeet-price", text: "$250")
-    expect(page).to have_css(".swapmeet-listing-header .swapmeet-area", text: "Eastside")
+    expect(page).to have_css(".swapmeet-listing-title .swapmeet-price", text: "$250")
+    expect(page).to have_css(".swapmeet-listing-title .swapmeet-area", text: "Eastside")
 
     listing = SwapmeetListing.last
     expect(listing).to have_attributes(price_cents: 25_000, area: "Eastside")
@@ -34,7 +34,7 @@ RSpec.describe "Swapmeet listings" do
     find(".swapmeet-composer-price input").fill_in(with: "200")
     composer.submit
 
-    expect(page).to have_css(".swapmeet-listing-header .swapmeet-price", text: "$200")
+    expect(page).to have_css(".swapmeet-listing-title .swapmeet-price", text: "$200")
     expect(listing.reload.price_cents).to eq(20_000)
     expect(listing.area).to eq("Eastside")
 
@@ -73,12 +73,12 @@ RSpec.describe "Swapmeet listings" do
     topic_page.visit_topic(topic)
     find(".swapmeet-mark-sold").click
 
-    expect(page).to have_css(".swapmeet-listing-header .swapmeet-status", text: "SOLD")
+    expect(page).to have_css(".swapmeet-listing-title .swapmeet-status", text: "SOLD")
     expect(page).to have_no_css(".swapmeet-mark-sold")
     expect(topic.reload).to be_closed
 
     find(".swapmeet-renew").click
-    expect(page).to have_no_css(".swapmeet-listing-header .swapmeet-status")
+    expect(page).to have_no_css(".swapmeet-listing-title .swapmeet-status")
     expect(page).to have_css(".swapmeet-mark-sold")
     expect(topic.reload).not_to be_closed
   end
@@ -123,6 +123,74 @@ RSpec.describe "Swapmeet listings" do
     topic_page.visit_topic(topic)
     expect(page).to have_css(".swapmeet-listing-header")
     expect(page).to have_no_css(".swapmeet-reply-to-seller")
+  end
+
+  it "shows the listing craigslist style: title line, photo strip, posting details" do
+    seller = Fabricate(:user, refresh_auto_groups: true)
+    topic =
+      Fabricate(:topic, user: seller, category: for_sale, title: "Antique walnut chest of drawers")
+    first, second = Fabricate.times(2, :upload)
+    Fabricate(
+      :post,
+      topic:,
+      user: seller,
+      raw: "Four drawers.\n\n![front](#{first.url})\n\n![side](#{second.url})",
+      cooked:
+        "<p>Four drawers.</p><p><img src=\"#{first.url}\" alt=\"front\"></p>" \
+          "<p><img src=\"#{second.url}\" alt=\"side\"></p>",
+    )
+    SwapmeetListing.create!(
+      topic:,
+      currency: "USD",
+      price_cents: 25_000,
+      area: "Eastside",
+      expires_at: 30.days.from_now,
+    )
+
+    topic_page.visit_topic(topic)
+
+    expect(page).to have_css("h1 .swapmeet-listing-title .swapmeet-price", text: "$250")
+    expect(page).to have_css("h1 .swapmeet-listing-title .swapmeet-area", text: "Eastside")
+
+    cooked = find("#post_1 .cooked")
+    expect(cooked).to have_css(":scope > .swapmeet-photos:first-child")
+    expect(cooked).to have_css(".swapmeet-photos__photo", count: 2, visible: :all)
+    expect(cooked).to have_css(".swapmeet-photos__photo.--current img[alt=front]")
+    expect(cooked).to have_css(
+      ".swapmeet-photos__photo:not(.--current) img[alt=side]",
+      visible: :hidden,
+    )
+    expect(cooked).to have_css(":scope > p", text: "Four drawers.")
+
+    cooked.all(".swapmeet-photos__thumb")[1].click
+    expect(cooked).to have_css(".swapmeet-photos__photo.--current img[alt=side]")
+    expect(cooked).to have_css(
+      ".swapmeet-photos__photo:not(.--current) img[alt=front]",
+      visible: :hidden,
+    )
+
+    details = find(".swapmeet-posting-details")
+    expect(details).to have_text("post id: #{topic.id}")
+    expect(details).to have_text("posted: ")
+    expect(details).to have_text("expires: ")
+    expect(details).to have_no_text("updated: ")
+  end
+
+  it "leaves photos alone in a plain topic" do
+    topic = Fabricate(:topic, user:, category: for_sale)
+    upload = Fabricate(:upload)
+    Fabricate(
+      :post,
+      topic:,
+      user:,
+      raw: "Hi\n\n![pic](#{upload.url})",
+      cooked: "<p>Hi</p><p><img src=\"#{upload.url}\" alt=\"pic\"></p>",
+    )
+
+    topic_page.visit_topic(topic)
+    expect(page).to have_css("#post_1 .cooked img[alt=pic]")
+    expect(page).to have_no_css(".swapmeet-photos")
+    expect(page).to have_no_css(".swapmeet-posting-details")
   end
 
   it "lists a seller's listings on their profile with inline actions" do

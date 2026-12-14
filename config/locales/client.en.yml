@@ -15,6 +15,14 @@ en:
       renew: "Renew"
       relist: "Relist"
       reply_to_seller: "Reply to seller"
+      photo:
+        one: "Photo %{number} of %{count}"
+        other: "Photo %{number} of %{count}"
+      details:
+        post_id: "post id: %{id}"
+        posted: "posted: %{date}"
+        updated: "updated: %{date}"
+        expires: "expires: %{date}"
       reply_title: "Re: %{title}"
       reply_body: "About your listing: %{url}"
       saved_search_match_title: "New listing matching your saved search"
