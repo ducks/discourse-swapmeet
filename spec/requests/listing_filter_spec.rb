@@ -44,6 +44,19 @@ RSpec.describe "Swapmeet topic list filters" do
     expect(ids(category_path)).not_to include(sold_desk.id, expired_rug.id)
   end
 
+  it "drops the About topic from listing categories, pinned or not" do
+    for_sale.create_category_definition if for_sale.topic_id.nil?
+    other.create_category_definition if other.topic_id.nil?
+    about = for_sale.reload.topic
+    about.update_pinned(true)
+    section_path = "/c/#{swapmeet.slug}/#{for_sale.slug}/#{for_sale.id}/l/latest.json"
+
+    expect(ids(section_path)).to include(couch.id)
+    expect(ids(section_path)).not_to include(about.id)
+    expect(ids(category_path)).not_to include(about.id)
+    expect(ids("/c/#{other.slug}/#{other.id}/l/latest.json")).to include(other.reload.topic_id)
+  end
+
   it "keeps sold and expired listings on lists outside listing categories" do
     expect(ids("/latest.json")).to include(sold_desk.id, expired_rug.id, chat_topic.id)
   end

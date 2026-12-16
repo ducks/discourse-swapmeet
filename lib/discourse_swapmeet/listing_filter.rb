@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 module DiscourseSwapmeet
-  # Topic list filtering by listing fields. Topics without a listing (like a
-  # category's About topic) are kept unless a price or area filter is set.
+  # Topic list filtering by listing fields. Topics without a listing are kept
+  # unless a price or area filter is set; listing categories drop their
+  # About topics.
   # Inside listing categories, only active listings show unless
   # swapmeet_status asks for something else ("all", "sold", "expired").
   # swapmeet_listings_only=true drops non-listing topics, for a seller's
@@ -42,7 +43,13 @@ module DiscourseSwapmeet
       end
 
       status = opts[:swapmeet_status].presence_in(STATUSES)
-      status ||= "active" if DiscourseSwapmeet.listing_category?(opts[:category_id])
+      in_section = DiscourseSwapmeet.listing_category?(opts[:category_id])
+      status ||= "active" if in_section
+
+      # A section reads like a craigslist page: listings only. The About
+      # topic keeps its own URL.
+      results =
+        results.where.not(id: Category.where.not(topic_id: nil).select(:topic_id)) if in_section
 
       if status && status != "all"
         if narrowed

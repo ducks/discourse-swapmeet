@@ -69,6 +69,8 @@ More in [docs/screenshots](docs/screenshots), regenerated with
   JSON lists accept them too. Area matches exactly when areas are configured,
   substring otherwise. Unpriced listings sort last and drop out of price
   filters. Lists outside listing categories keep sold/expired listings.
+  Listing categories leave out their pinned "About" topics, so a section
+  lists nothing but listings.
 - **Gallery.** A list/gallery toggle in the filter bar swaps the topic list
   for a card grid (first image, price, status, title, area) with a load-more
   button. The choice is remembered per browser and only applies to listing
