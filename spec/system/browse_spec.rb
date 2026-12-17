@@ -86,4 +86,35 @@ RSpec.describe "Swapmeet browse filters" do
     expect(page).to have_css(".topic-list, .no-topics-footer, .empty-state", wait: 5)
     expect(page).to have_no_css(".swapmeet-filters")
   end
+
+  context "with a phone", mobile: true do
+    it "tucks the filters behind a toggle and leads rows with the posting date" do
+      visit("/c/#{swapmeet.slug}/#{swapmeet.id}")
+      expect(topic_list).to have_topic(couch)
+      expect(page).to have_css(".swapmeet-filters-toggle")
+      expect(page).to have_no_css(".swapmeet-filter-price")
+      expect(page).to have_css(".swapmeet-view-gallery")
+
+      row = find(".topic-list-item[data-topic-id='#{couch.id}']")
+      expect(row).to have_css(".swapmeet-mobile-posted")
+      expect(row).to have_no_css(".pull-left .avatar")
+
+      find(".swapmeet-filters-toggle").click
+      find(".swapmeet-filter-price input[name='swapmeet_min_price']").fill_in(with: "100")
+      find(".swapmeet-filter-apply").click
+
+      expect(topic_list).to have_no_topic(lamp)
+      expect(page).to have_css(".swapmeet-filter-price input[name='swapmeet_min_price']")
+    end
+
+    it "keeps the avatar on plain topics" do
+      plain = Fabricate(:topic, category: other)
+      Fabricate(:post, topic: plain)
+
+      visit("/c/#{other.slug}/#{other.id}")
+      row = find(".topic-list-item[data-topic-id='#{plain.id}']")
+      expect(row).to have_css(".pull-left .avatar")
+      expect(row).to have_no_css(".swapmeet-mobile-posted")
+    end
+  end
 end

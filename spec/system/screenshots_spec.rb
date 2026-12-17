@@ -15,12 +15,15 @@ RSpec.describe "Swapmeet screenshots", if: ENV["SWAPMEET_SCREENSHOTS"].present? 
   before do
     SiteSetting.title = "Swapmeet"
     DiscourseSwapmeet::DevSeed.new.run!
-    page.driver.with_playwright_page { |pw| pw.set_viewport_size(width: 1280, height: 900) }
+    size = is_mobile? ? { width: 390, height: 844 } : { width: 1280, height: 900 }
+    page.driver.with_playwright_page { |pw| pw.set_viewport_size(**size) }
   end
 
-  def shot(name)
+  def shot(name, full_page: false)
     expect(page).to have_no_css(".spinner")
-    page.driver.with_playwright_page { |pw| pw.screenshot(path: File.join(out_dir, "#{name}.png")) }
+    page.driver.with_playwright_page do |pw|
+      pw.screenshot(path: File.join(out_dir, "#{name}.png"), fullPage: full_page, scale: "css")
+    end
   end
 
   def section(name)
@@ -73,5 +76,32 @@ RSpec.describe "Swapmeet screenshots", if: ENV["SWAPMEET_SCREENSHOTS"].present? 
     visit("/u/#{seller.username}/activity/listings")
     expect(page).to have_css(".swapmeet-listing-badge")
     shot("07-my-listings")
+  end
+
+  it "captures the main pages on a phone", mobile: true do
+    for_sale = section("For sale")
+    sign_in(buyer)
+
+    visit("/swapmeet")
+    expect(page).to have_css(".swapmeet-section", count: DiscourseSwapmeet::DevSeed::SECTIONS.size)
+    shot("mobile-01-index", full_page: true)
+
+    visit("/c/#{for_sale.slug}/#{for_sale.id}")
+    expect(page).to have_css(".swapmeet-listing-badge")
+    shot("mobile-02-section-list")
+
+    find(".swapmeet-view-gallery").click
+    expect(page).to have_css(".swapmeet-gallery")
+    shot("mobile-03-section-gallery")
+
+    topic = Topic.find_by!(title: "Antique walnut chest of drawers")
+    visit(topic.url)
+    expect(page).to have_css(".swapmeet-photos")
+    shot("mobile-04-listing", full_page: true)
+
+    visit("/c/#{for_sale.slug}/#{for_sale.id}")
+    find("#create-topic").click
+    expect(page).to have_css(".swapmeet-composer-price")
+    shot("mobile-05-composer")
   end
 end
