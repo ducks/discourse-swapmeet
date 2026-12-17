@@ -53,6 +53,7 @@ en:
         area_placeholder: "Neighborhood or town"
         pick_area: "Pick an area"
       filters:
+        toggle: "Filters"
         price: "Price"
         min: "min"
         max: "max"

@@ -75,6 +75,10 @@ More in [docs/screenshots](docs/screenshots), regenerated with
   for a card grid (first image, price, status, title, area) with a load-more
   button. The choice is remembered per browser and only applies to listing
   categories.
+- **Phones.** Listing rows lead with the posting date in place of the
+  avatar and drop the reply count and activity; the filter bar folds behind
+  a "Filters" button (open when a filter is in use); the directory's areas
+  wrap into a line. `mobile-*` screenshots show each page at 390px.
 - **Contacting the seller.** Active, open listings show a "Reply to seller"
   button that opens a private message to the seller, titled after the
   listing and linking back to it. It follows core PM rules (who may send

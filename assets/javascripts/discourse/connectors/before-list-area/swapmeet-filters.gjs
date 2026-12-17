@@ -32,6 +32,16 @@ export default class SwapmeetFilters extends Component {
   @tracked status = this.queryParams.swapmeet_status || "active";
   @tracked sort = this.currentSort;
   @tracked savingSearch = false;
+  // Phones get the fields behind a toggle, open when a filter is in use.
+  @tracked filtersOpen = !this.site.mobileView || this.filtered;
+
+  get filtered() {
+    return (
+      !!(this.minPrice || this.maxPrice || this.area) ||
+      this.status !== "active" ||
+      this.sort !== "latest"
+    );
+  }
 
   get queryParams() {
     return this.router.currentRoute?.queryParams || {};
@@ -142,9 +152,24 @@ export default class SwapmeetFilters extends Component {
     this.apply();
   }
 
+  @action
+  toggleFilters() {
+    this.filtersOpen = !this.filtersOpen;
+  }
+
   <template>
     {{#if this.show}}
       <form class="swapmeet-filters" {{on "submit" this.apply}}>
+        {{#if this.site.mobileView}}
+          <DButton
+            class="btn-default swapmeet-filters-toggle"
+            @action={{this.toggleFilters}}
+            @ariaExpanded={{this.filtersOpen}}
+            @icon={{if this.filtersOpen "chevron-up" "sliders"}}
+            @label="swapmeet.filters.toggle"
+          />
+        {{/if}}
+        {{#if this.filtersOpen}}
         <div class="swapmeet-filter-price" role="group">
           <span>{{i18n "swapmeet.filters.price"}}</span>
           <input
@@ -232,6 +257,7 @@ export default class SwapmeetFilters extends Component {
             @icon="bell"
             @label="swapmeet.saved_searches.save"
           />
+        {{/if}}
         {{/if}}
         <span class="swapmeet-view-toggle">
           <DButton
