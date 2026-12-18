@@ -21,6 +21,8 @@ RSpec.describe DiscourseSwapmeet::DevSeed do
       described_class::SECTIONS["For sale"].keys,
     )
     expect(SiteSetting.max_category_nesting).to eq(3)
+    jobs = Category.find_by!(name: "Jobs", parent_category_id: parent.id)
+    expect(SiteSetting.swapmeet_private_reply_categories_map).to eq([jobs.id])
 
     expect(SwapmeetListing.count).to eq(total)
     expect(SwapmeetListing.distinct.pluck(:status)).to match_array(%w[active sold expired])

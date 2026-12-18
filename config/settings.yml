@@ -39,3 +39,6 @@ plugins:
     max: 50
   swapmeet_public_replies:
     default: true
+  swapmeet_private_reply_categories:
+    type: category_list
+    default: ""

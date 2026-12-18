@@ -11,6 +11,7 @@ en:
     swapmeet_saved_search_digest: "Email users a daily digest of new listings matching their saved searches that they haven't seen on the site."
     swapmeet_flags_to_hide: "Hide a listing once this many different users have flagged it, even if core's flag score hasn't reached its hide threshold. Hiding unlists the listing and messages the seller. 0 leaves hiding to core."
     swapmeet_public_replies: "Let anyone reply publicly in listing topics. When off, only staff can reply there and buyers contact the seller with \"Reply to seller\". Existing replies stay visible."
+    swapmeet_private_reply_categories: "Listing categories with public replies off even while swapmeet_public_replies is on: only staff reply there and buyers use \"Reply to seller\". Subcategories count too, so \"Jobs\" covers its subsections."
   swapmeet:
     free: "Free"
     unsubscribe:

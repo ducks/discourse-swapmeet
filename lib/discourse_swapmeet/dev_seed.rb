@@ -343,6 +343,13 @@ module DiscourseSwapmeet
         category = find_or_create_category!(section, parent: parent)
         find_or_create_category!(subsection, parent: category) if subsection
       end
+
+      # Jobs take replies by message only, the way craigslist postings do.
+      if SiteSetting.swapmeet_private_reply_categories_map.empty?
+        jobs = Category.find_by!(name: "Jobs", parent_category_id: parent.id)
+        SiteSetting.swapmeet_private_reply_categories = jobs.id.to_s
+        @log.call("Set swapmeet_private_reply_categories to Jobs")
+      end
       parent
     end
 
