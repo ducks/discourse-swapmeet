@@ -37,6 +37,16 @@ module ::DiscourseSwapmeet
     ids
   end
 
+  # Whether anyone may reply publicly in this category's listings: off
+  # everywhere with swapmeet_public_replies, or per category (and below) with
+  # swapmeet_private_reply_categories.
+  def self.public_replies?(category_id)
+    return false if !SiteSetting.swapmeet_public_replies
+
+    private_ids = SiteSetting.swapmeet_private_reply_categories_map
+    private_ids.empty? || (category_lineage(category_id) & private_ids).empty?
+  end
+
   # Amount in the form the composer and filters accept back: "40" or "40.50".
   def self.format_price(price_cents)
     return nil if price_cents.nil?

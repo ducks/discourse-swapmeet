@@ -53,4 +53,38 @@ RSpec.describe DiscourseSwapmeet::GuardianExtension do
       expect(json[:details][:can_create_post]).to be_falsey
     end
   end
+
+  context "with public replies off for some categories" do
+    fab!(:jobs) do
+      SiteSetting.max_category_nesting = 3
+      Fabricate(:category, parent_category: category)
+    end
+    fab!(:office) { Fabricate(:category, parent_category: jobs) }
+    fab!(:job) { Fabricate(:topic, user: seller, category: office) }
+    fab!(:job_listing) do
+      SwapmeetListing.create!(topic: job, currency: "USD", expires_at: 30.days.from_now)
+    end
+
+    before { SiteSetting.swapmeet_private_reply_categories = jobs.id.to_s }
+
+    it "closes replies in those categories and below, staff aside" do
+      expect(can_reply?(buyer, on: job)).to eq(false)
+      expect(can_reply?(seller, on: job)).to eq(false)
+      expect(can_reply?(moderator, on: job)).to eq(true)
+    end
+
+    it "keeps replies open elsewhere" do
+      expect(can_reply?(buyer)).to eq(true)
+    end
+
+    it "leaves plain topics in those categories alone" do
+      other = Fabricate(:topic, category: office)
+      expect(can_reply?(buyer, on: other)).to eq(true)
+    end
+
+    it "yields to the global switch" do
+      SiteSetting.swapmeet_public_replies = false
+      expect(can_reply?(buyer)).to eq(false)
+    end
+  end
 end

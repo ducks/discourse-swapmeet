@@ -89,6 +89,9 @@ More in [docs/screenshots](docs/screenshots), regenerated with
   to reach the seller. Core's reply buttons hide because the topic reports
   `can_create_post: false`; the seller can still edit the listing, and
   existing replies stay visible.
+  `swapmeet_private_reply_categories` does the same for chosen categories
+  and everything below them, say Jobs, while the rest stay open. The dev
+  seed sets it to Jobs.
 - **Seller listings.** Profiles get a "Listings" activity tab: the user's
   listings in every status, built on core's created-by list with
   `swapmeet_listings_only=true`. The seller (or a moderator) gets mark sold,
@@ -143,6 +146,7 @@ More in [docs/screenshots](docs/screenshots), regenerated with
 | `swapmeet_saved_search_digest` | true | daily email of unseen saved search matches |
 | `swapmeet_flags_to_hide` | 3 | distinct flaggers that hide a listing; 0 = core only |
 | `swapmeet_public_replies` | true | anyone can reply in listing topics; off = staff only |
+| `swapmeet_private_reply_categories` | none | categories (and below) where only staff reply |
 
 ## Development
 
